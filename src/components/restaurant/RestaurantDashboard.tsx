@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { 
   ShoppingBag, 
   DollarSign, 
@@ -20,6 +20,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import NotificationDisplay from '@/components/ui/NotificationDisplay';
 import { analyticsAPI, ordersAPI } from '@/lib/api';
 import { QUERY_KEYS, QUERY_OPTIONS } from '@/components/providers/RestaurantQueryProvider';
 import { Order, OrderStatus, PopularItem } from '@/types/restaurant';
@@ -35,6 +36,29 @@ export default function RestaurantDashboard() {
   const userRole = currentUser?.staff_details?.role || 'staff';
   const canViewAnalytics = canAccessAnalytics();
   const canViewOrders = canManageOrders();
+  const queryClient = useQueryClient();
+
+  // Handle new order notifications
+  const handleNewOrder = (orderId: string) => {
+    // Refresh orders and dashboard stats
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS.LIST({ limit: 10 }) });
+    if (canViewAnalytics) {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ANALYTICS.DASHBOARD });
+    }
+    
+    console.log("New order received on dashboard:", orderId);
+  };
+
+  // Handle order status update notifications
+  const handleOrderStatusUpdate = (orderId: string, status: string) => {
+    // Refresh orders and dashboard stats
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ORDERS.LIST({ limit: 10 }) });
+    if (canViewAnalytics) {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.ANALYTICS.DASHBOARD });
+    }
+    
+    console.log("Order status updated on dashboard:", orderId, status);
+  };
 
   // Fetch dashboard statistics (only for managers)
   const { data: dashboardStats, isLoading: statsLoading } = useQuery({
@@ -144,6 +168,12 @@ export default function RestaurantDashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Notifications */}
+      <NotificationDisplay 
+        onNewOrder={handleNewOrder}
+        onOrderStatusUpdate={handleOrderStatusUpdate}
+      />
+
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div>

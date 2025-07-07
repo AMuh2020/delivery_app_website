@@ -31,8 +31,8 @@ export default function Footer() {
                 Recommended size: 150x50px for footer
               */}
               <Image 
-                src="/images/logo-white.png" 
-                alt="Gbewa Logo" 
+                src="/images/GbeWa.png"
+                alt="Gbewa Logo"
                 width={150}
                 height={50}
                 className="h-10 w-auto"
@@ -56,7 +56,9 @@ export default function Footer() {
             
             {/* Social media links - you can replace with actual links */}
             <div className="flex space-x-4">
-              <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700">
+              <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              onClick={() => window.open('https://www.facebook.com/gbewa', '_blank')}
+              >
                 <Facebook className="w-4 h-4" />
               </Button>
               <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700">
