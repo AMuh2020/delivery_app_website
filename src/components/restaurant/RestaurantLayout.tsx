@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
 import { 
   LayoutDashboard, 
@@ -14,7 +15,8 @@ import {
   LogOut,
   Menu,
   X,
-  Store
+  Store,
+  FolderOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -34,6 +36,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const pathname = usePathname();
 
   // Check authentication on mount
   useEffect(() => {
@@ -53,34 +56,44 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
       name: 'Dashboard',
       href: '/restaurant',
       icon: LayoutDashboard,
-      current: true, // You can implement active state logic here
     },
     {
       name: 'Orders',
       href: '/restaurant/orders',
       icon: ShoppingBag,
-      current: false,
       badge: 3, // Example: number of pending orders
     },
     {
       name: 'Menu',
       href: '/restaurant/menu',
       icon: ClipboardList,
-      current: false,
+    },
+    {
+      name: 'Categories',
+      href: '/restaurant/categories',
+      icon: FolderOpen,
     },
     {
       name: 'Analytics',
       href: '/restaurant/analytics',
       icon: BarChart3,
-      current: false,
     },
     {
       name: 'Settings',
       href: '/restaurant/settings',
       icon: Settings,
-      current: false,
     },
   ];
+
+  // Function to check if navigation item is active
+  const isNavItemActive = (href: string) => {
+    if (href === '/restaurant') {
+      // Dashboard is active only on exact match
+      return pathname === '/restaurant';
+    }
+    // Other pages are active if pathname starts with href
+    return pathname.startsWith(href);
+  };
 
   // Handle logout
   const handleLogout = () => {
@@ -123,7 +136,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
         {/* Sidebar */}
         <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } lg:translate-x-0 lg:static lg:inset-0`}>
+        } lg:translate-x-0`}>
           <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200">
             {/* Logo */}
             <div className="flex items-center space-x-2">
@@ -166,10 +179,10 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
             <ul className="space-y-2">
               {navigationItems.map((item) => (
                 <li key={item.name}>
-                  <a
+                  <Link
                     href={item.href}
                     className={`flex items-center justify-between px-4 py-3 rounded-lg transition-colors ${
-                      item.current
+                      isNavItemActive(item.href)
                         ? 'bg-primary text-white'
                         : 'text-gray-700 hover:bg-gray-100'
                     }`}
@@ -183,7 +196,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
                         {item.badge}
                       </Badge>
                     )}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

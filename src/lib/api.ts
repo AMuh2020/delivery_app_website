@@ -12,34 +12,91 @@ const api = axios.create({
   },
 });
 
-// Request interceptor to add auth token
+// Helper function to get restaurant ID from user data
+const getRestaurantId = (): number | null => {
+  if (typeof window === 'undefined') return null;
+  
+  const userData = localStorage.getItem('restaurant_user_data');
+  if (!userData) return null;
+  
+  try {
+    const user = JSON.parse(userData);
+    return user.staff_details?.restaurant || null;
+  } catch {
+    return null;
+  }
+};
+
+// Request interceptor to add auth token and logging
 api.interceptors.request.use(
   (config) => {
     // Get token from localStorage (you can also use cookies or other storage)
-    const token = typeof window !== 'undefined' ? localStorage.getItem('restaurant_token') : null;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('restaurant_auth_token') : null;
     
     if (token) {
       config.headers.Authorization = `Token ${token}`;
     }
+
+    // Log outgoing requests for debugging
+    console.log(`🚀 ${config.method?.toUpperCase()} ${config.url}`, {
+      data: config.data,
+      params: config.params,
+      headers: config.headers
+    });
     
     return config;
   },
   (error) => {
+    console.error('❌ Request Error:', error);
     return Promise.reject(error);
   }
 );
 
 // Response interceptor to handle auth errors
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Log successful responses for debugging
+    console.log(`✅ ${response.config.method?.toUpperCase()} ${response.config.url}`, {
+      status: response.status,
+      data: response.data
+    });
+    return response;
+  },
   (error) => {
+    // Enhanced error logging
+    console.error('❌ API Error:', {
+      url: error.config?.url,
+      method: error.config?.method?.toUpperCase(),
+      status: error.response?.status,
+      statusText: error.response?.statusText,
+      data: error.response?.data,
+      headers: error.response?.headers,
+      message: error.message,
+      requestData: error.config?.data
+    });
+
     // If unauthorized, clear token and redirect to login
     if (error.response?.status === 401) {
+      console.error('🔒 Unauthorized - clearing tokens and redirecting to login');
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('restaurant_token');
+        localStorage.removeItem('restaurant_auth_token');
+        localStorage.removeItem('restaurant_user_data');
         window.location.href = '/restaurant/login';
       }
     }
+
+    // For other errors, provide more context
+    if (error.response) {
+      // Server responded with error status
+      console.error(`🚨 Server Error ${error.response.status}:`, error.response.data);
+    } else if (error.request) {
+      // Request was made but no response received
+      console.error('📡 Network Error - No response received:', error.request);
+    } else {
+      // Something else happened
+      console.error('⚠️ Request Error:', error.message);
+    }
+
     return Promise.reject(error);
   }
 );
@@ -47,8 +104,16 @@ api.interceptors.response.use(
 // Authentication API calls
 export const authAPI = {
   // Login restaurant user
-  login: async (credentials: { email: string; password: string }) => {
-    const response = await api.post('/restaurant/auth/login/', credentials);
+  login: async (credentials: { email: string; password: string; user_type: string}) => {
+    // rename credentials to match the expected format - identifer, password, user_type
+    const { email, password, user_type } = credentials;
+    const data = {
+      identifier: email,
+      password,
+      user_type, // e.g., 'restaurant_staff'
+    };
+    const response = await api.post('/users/sign_in/', data);
+    console.log('Login response:', response.data);
     return response.data;
   },
 
@@ -60,19 +125,19 @@ export const authAPI = {
     phone: string;
     address: string;
   }) => {
-    const response = await api.post('/restaurant/auth/register/', data);
+    const response = await api.post('/restaurants/auth/register/', data);
     return response.data;
   },
 
   // Verify token
   verifyToken: async () => {
-    const response = await api.get('/restaurant/auth/verify/');
+    const response = await api.get('/restaurants/auth/verify/');
     return response.data;
   },
 
   // Logout
   logout: async () => {
-    const response = await api.post('/restaurant/auth/logout/');
+    const response = await api.post('/restaurants/auth/logout/');
     return response.data;
   },
 };
@@ -81,7 +146,9 @@ export const authAPI = {
 export const restaurantAPI = {
   // Get restaurant profile
   getProfile: async () => {
-    const response = await api.get('/restaurant/profile/');
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/profile/`);
     return response.data;
   },
 
@@ -95,16 +162,20 @@ export const restaurantAPI = {
     cuisine_type?: string;
     is_active?: boolean;
   }) => {
-    const response = await api.patch('/restaurant/profile/', data);
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.patch(`/restaurants/${restaurantId}/profile/`, data);
     return response.data;
   },
 
   // Upload restaurant image
   uploadImage: async (file: File) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
     const formData = new FormData();
     formData.append('image', file);
     
-    const response = await api.post('/restaurant/upload-image/', formData, {
+    const response = await api.post(`/restaurants/${restaurantId}/upload-image/`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -117,7 +188,9 @@ export const restaurantAPI = {
 export const menuAPI = {
   // Get menu items
   getMenuItems: async () => {
-    const response = await api.get('/restaurant/menu/');
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/menu/`);
     return response.data;
   },
 
@@ -125,14 +198,17 @@ export const menuAPI = {
   createMenuItem: async (data: {
     name: string;
     description?: string;
-    price: number;
+    price: string;
     category: string;
     is_available?: boolean;
     image?: File | string;
   }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
     // If image is a string URL, send as JSON, otherwise use FormData
     if (typeof data.image === 'string' || !data.image) {
-      const response = await api.post('/restaurant/menu/', {
+      const response = await api.post(`/restaurants/${restaurantId}/menu/`, {
         ...data,
         image: typeof data.image === 'string' ? data.image : undefined,
       });
@@ -149,7 +225,7 @@ export const menuAPI = {
         }
       });
 
-      const response = await api.post('/restaurant/menu/', formData, {
+      const response = await api.post(`/restaurants/${restaurantId}/menu/`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -162,14 +238,17 @@ export const menuAPI = {
   updateMenuItem: async (id: number, data: {
     name?: string;
     description?: string;
-    price?: number;
-    category?: string;
+    price?: string;
+    category?: string; // Category ID as string
     is_available?: boolean;
     image?: File | string;
   }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
     // If image is a string URL, send as JSON, otherwise use FormData
     if (typeof data.image === 'string' || !data.image) {
-      const response = await api.patch(`/restaurant/menu/${id}/`, {
+      const response = await api.patch(`/restaurants/${restaurantId}/menu/${id}/`, {
         ...data,
         image: typeof data.image === 'string' ? data.image : undefined,
       });
@@ -186,7 +265,7 @@ export const menuAPI = {
         }
       });
 
-      const response = await api.patch(`/restaurant/menu/${id}/`, formData, {
+      const response = await api.patch(`/restaurants/${restaurantId}/menu/${id}/`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -197,13 +276,175 @@ export const menuAPI = {
 
   // Delete menu item
   deleteMenuItem: async (id: number) => {
-    const response = await api.delete(`/restaurant/menu/${id}/`);
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.delete(`/restaurants/${restaurantId}/menu/${id}/`);
     return response.data;
   },
 
   // Get menu categories
   getCategories: async () => {
-    const response = await api.get('/restaurant/categories/');
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    console.log('Fetching categories for restaurant:', restaurantId);
+    const response = await api.get(`/restaurants/${restaurantId}/categories/`);
+    console.log('Get categories response:', response.data);
+    return response.data;
+  },
+
+  // Create menu category
+  createCategory: async (data: {
+    name: string;
+    description?: string;
+    display_order?: number;
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    console.log('Creating category for restaurant:', restaurantId, 'with data:', data);
+    
+    // Include restaurant ID in the payload
+    const categoryData = {
+      ...data,
+      restaurant: restaurantId
+    };
+    
+    const response = await api.post(`/restaurants/${restaurantId}/categories/`, categoryData);
+    console.log('Create category response:', response.data);
+    return response.data;
+  },
+
+  // Update menu category
+  updateCategory: async (id: number, data: {
+    name?: string;
+    description?: string;
+    display_order?: number;
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    console.log('Updating category', id, 'for restaurant:', restaurantId, 'with data:', data);
+    
+    // Include restaurant ID in the payload for consistency
+    const categoryData = {
+      ...data,
+      restaurant: restaurantId
+    };
+    
+    const response = await api.patch(`/restaurants/${restaurantId}/categories/${id}/`, categoryData);
+    console.log('Update category response:', response.data);
+    return response.data;
+  },
+
+  // Delete menu category
+  deleteCategory: async (id: number) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    console.log('Deleting category', id, 'for restaurant:', restaurantId);
+    const response = await api.delete(`/restaurants/${restaurantId}/categories/${id}/`);
+    console.log('Delete category response:', response.data);
+    return response.data;
+  },
+
+  // Get menu item options
+  getMenuItemOptions: async (menuItemId: number) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/menu/${menuItemId}/options/`);
+    return response.data;
+  },
+
+  // Create menu item option
+  createMenuItemOption: async (menuItemId: number, data: {
+    name: string;
+    description?: string;
+    is_required: boolean;
+    min_selections: number;
+    max_selections: number;
+    display_order?: number;
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
+    const optionData = {
+      ...data,
+      menu_item: menuItemId
+    };
+    
+    const response = await api.post(`/restaurants/${restaurantId}/menu/${menuItemId}/options/`, optionData);
+    return response.data;
+  },
+
+  // Update menu item option
+  updateMenuItemOption: async (menuItemId: number, optionId: number, data: {
+    name?: string;
+    description?: string;
+    is_required?: boolean;
+    min_selections?: number;
+    max_selections?: number;
+    display_order?: number;
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
+    const response = await api.patch(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/`, data);
+    return response.data;
+  },
+
+  // Delete menu item option
+  deleteMenuItemOption: async (menuItemId: number, optionId: number) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.delete(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/`);
+    return response.data;
+  },
+
+  // Get option choices
+  getOptionChoices: async (menuItemId: number, optionId: number) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/`);
+    return response.data;
+  },
+
+  // Create option choice
+  createOptionChoice: async (menuItemId: number, optionId: number, data: {
+    name: string;
+    description?: string;
+    price_modifier: string;
+    is_available: boolean;
+    display_order?: number;
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
+    const choiceData = {
+      ...data,
+      option: optionId
+    };
+    
+    const response = await api.post(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/`, choiceData);
+    return response.data;
+  },
+
+  // Update option choice
+  updateOptionChoice: async (menuItemId: number, optionId: number, choiceId: number, data: {
+    name?: string;
+    description?: string;
+    price_modifier?: string;
+    is_available?: boolean;
+    display_order?: number;
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
+    const response = await api.patch(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/${choiceId}/`, data);
+    return response.data;
+  },
+
+  // Delete option choice
+  deleteOptionChoice: async (menuItemId: number, optionId: number, choiceId: number) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.delete(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/${choiceId}/`);
     return response.data;
   },
 };
@@ -218,6 +459,9 @@ export const ordersAPI = {
     page?: number;
     limit?: number;
   }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
     const params = new URLSearchParams();
     if (filters) {
       Object.entries(filters).forEach(([key, value]) => {
@@ -227,26 +471,34 @@ export const ordersAPI = {
       });
     }
 
-    const response = await api.get(`/restaurant/orders/?${params}`);
+    const response = await api.get(`/restaurants/${restaurantId}/orders/?${params}`);
+    console.log('Orders response:', response.data);
     return response.data;
   },
 
   // Get single order
   getOrder: async (id: number) => {
-    const response = await api.get(`/restaurant/orders/${id}/`);
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/orders/${id}/`);
     return response.data;
   },
 
   // Update order status
   updateOrderStatus: async (id: number, status: string) => {
-    const response = await api.patch(`/restaurant/orders/${id}/`, { status });
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.patch(`/restaurants/${restaurantId}/orders/${id}/`, { status });
+    console.log('Update status response')
     return response.data;
   },
 
   // Get order statistics
   getOrderStats: async (period?: string) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
     const params = period ? `?period=${period}` : '';
-    const response = await api.get(`/restaurant/orders/stats/${params}`);
+    const response = await api.get(`/restaurants/${restaurantId}/orders/stats/${params}`);
     return response.data;
   },
 };
@@ -255,19 +507,25 @@ export const ordersAPI = {
 export const analyticsAPI = {
   // Get dashboard analytics
   getDashboardStats: async () => {
-    const response = await api.get('/restaurant/analytics/dashboard/');
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/analytics/dashboard/`);
     return response.data;
   },
 
   // Get revenue analytics
   getRevenueAnalytics: async (period: string = '7d') => {
-    const response = await api.get(`/restaurant/analytics/revenue/?period=${period}`);
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/analytics/revenue/?period=${period}`);
     return response.data;
   },
 
   // Get popular items
   getPopularItems: async (limit: number = 10) => {
-    const response = await api.get(`/restaurant/analytics/popular-items/?limit=${limit}`);
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/analytics/popular-items/?limit=${limit}`);
     return response.data;
   },
 };
@@ -276,19 +534,25 @@ export const analyticsAPI = {
 export const notificationsAPI = {
   // Get notifications
   getNotifications: async (page: number = 1, limit: number = 20) => {
-    const response = await api.get(`/restaurant/notifications/?page=${page}&limit=${limit}`);
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.get(`/restaurants/${restaurantId}/notifications/?page=${page}&limit=${limit}`);
     return response.data;
   },
 
   // Mark notification as read
   markAsRead: async (id: number) => {
-    const response = await api.patch(`/restaurant/notifications/${id}/`, { is_read: true });
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.patch(`/restaurants/${restaurantId}/notifications/${id}/`, { is_read: true });
     return response.data;
   },
 
   // Mark all notifications as read
   markAllAsRead: async () => {
-    const response = await api.post('/restaurant/notifications/mark-all-read/');
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const response = await api.post(`/restaurants/${restaurantId}/notifications/mark-all-read/`);
     return response.data;
   },
 };

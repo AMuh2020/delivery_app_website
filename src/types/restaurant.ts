@@ -2,6 +2,7 @@
 export interface LoginCredentials {
   email: string;
   password: string;
+  user_type: string;
 }
 
 export interface RegisterData {
@@ -13,8 +14,19 @@ export interface RegisterData {
 }
 
 export interface AuthResponse {
-  token: string;
-  user: RestaurantUser;
+  message: string;
+  auth_token: string;
+  user_id: number;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  phone_number: string;
+  user_type: 'restaurant_staff';
+  staff_details: {
+    restaurant: number;
+    role: 'staff' | 'manager';
+  };
 }
 
 // User types
@@ -23,7 +35,20 @@ export interface RestaurantUser {
   email: string;
   first_name: string;
   last_name: string;
-  restaurant: Restaurant;
+  username: string;
+  phone_number: string;
+  user_type: 'restaurant_staff';
+  staff_details: {
+    restaurant: number;
+    role: 'staff' | 'manager';
+  };
+  restaurant?: Restaurant;
+}
+
+// Role-based permissions
+export enum StaffRole {
+  STAFF = 'staff',
+  MANAGER = 'manager',
 }
 
 // Restaurant types
@@ -46,49 +71,122 @@ export interface MenuItem {
   id: number;
   name: string;
   description: string;
-  price: number;
-  category: string;
+  price: string; // Backend returns price as string
+  category: MenuCategory; // Full category object, not just ID
   is_available: boolean;
   image?: string;
-  created_at: string;
-  updated_at: string;
+  created_at?: string;
+  updated_at?: string;
+  preparation_time_minutes?: number | null;
+  is_vegetarian?: boolean;
+  is_vegan?: boolean;
+  is_gluten_free?: boolean;
+  is_spicy?: boolean;
+  restaurant?: number;
+  options?: MenuItemOption[]; // Menu item options
 }
 
 export interface MenuCategory {
   id: number;
   name: string;
   description?: string;
-  items_count: number;
+  display_order?: number;
+  created_at?: string;
+  updated_at?: string;
+  restaurant?: number;
+  items_count?: number; // This might be added by some endpoints
+}
+
+export interface MenuItemOption {
+  id: number;
+  name: string;
+  description?: string;
+  is_required: boolean;
+  min_selections: number;
+  max_selections: number;
+  display_order?: number;
+  menu_item: number;
+  choices: MenuItemOptionChoice[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface MenuItemOptionChoice {
+  id: number;
+  name: string;
+  description?: string;
+  price_modifier: string; // Additional cost/discount
+  is_available: boolean;
+  display_order?: number;
+  option: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface MenuResponse {
+  categories: MenuCategory[];
+  items: MenuItem[];
 }
 
 // Order types
 export interface Order {
   id: number;
-  customer_name: string;
-  customer_phone: string;
-  customer_address: string;
-  total_amount: number;
+  restaurant_name: string;
+  total_amount: string;
   status: OrderStatus;
-  payment_status: PaymentStatus;
-  items: OrderItem[];
   created_at: string;
   updated_at: string;
-  estimated_delivery_time?: string;
-  actual_delivery_time?: string;
-  special_instructions?: string;
+  order_date: string; // Main order date field
+  items: OrderItem[];
+  
+  // Optional fields that might be populated
+  customer?: number;
+  delivery_address?: number;
+  restaurant?: number;
+  driver?: number | null;
+  subtotal_amount?: string;
+  delivery_fee?: string;
+  service_fee?: string;
+  payment_status?: PaymentStatus;
+  payment_method?: string | null;
+  estimated_delivery_time?: string | null;
+  actual_delivery_time?: string | null;
+  special_instructions?: string | null;
+  proof_of_delivery_image?: string | null;
+  customer_name?: string;
+  customer_phone?: string;
+  customer_address?: string;
 }
 
 export interface OrderItem {
   id: number;
   menu_item: MenuItem;
   quantity: number;
-  price: number;
-  subtotal: number;
+  unit_price: string;
+  selected_options: SelectedOption[];
+  
+  // Legacy fields for backward compatibility
+  price?: number;
+  subtotal?: number;
   special_instructions?: string;
+}
+
+export interface SelectedOption {
+  id: number;
+  option_name: string;
+  option_choices: OptionChoice[];
+  price_impact: string;
+}
+
+export interface OptionChoice {
+  id: number;
+  choice_name: string;
+  choice_price_impact: string;
 }
 
 export enum OrderStatus {
   PENDING = 'pending',
+  ACCEPTED = 'accepted',
   CONFIRMED = 'confirmed',
   PREPARING = 'preparing',
   READY = 'ready',
@@ -188,9 +286,30 @@ export interface MenuItemForm {
   name: string;
   description: string;
   price: number;
-  category: string;
+  category: string; // Category ID as string for forms
   is_available: boolean;
   image?: File;
+}
+
+export interface MenuItemUpdateData {
+  name?: string;
+  description?: string;
+  price?: string;
+  category?: string; // Category ID as string
+  is_available?: boolean;
+  image?: File | string;
+}
+
+export interface CategoryForm {
+  name: string;
+  description: string;
+  display_order: number;
+}
+
+export interface CategoryUpdateData {
+  name?: string;
+  description?: string;
+  display_order?: number;
 }
 
 export interface RestaurantProfileForm {

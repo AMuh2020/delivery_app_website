@@ -1,6 +1,6 @@
-# Gbewa - Food Delivery App Landing Page
+# Gbewa - Food Delivery App Restaurant Management System
 
-A modern, responsive landing page for Gbewa, a food delivery app. "Gbewa" means "bring it here" in Yoruba, perfectly capturing the essence of the service.
+A comprehensive restaurant management system built with Next.js for the Gbewa food delivery platform. "Gbewa" means "bring it here" in Yoruba, perfectly capturing the essence of the service.
 
 ## 🚀 Features
 
@@ -11,8 +11,12 @@ A modern, responsive landing page for Gbewa, a food delivery app. "Gbewa" means 
 - **Interactive Elements**: Smooth scrolling, hover effects, and animated restaurant logos
 - **App Store Ready**: Placeholder sections for official Apple App Store and Google Play badges
 
-### Restaurant Dashboard
+### Restaurant Dashboard & Management System
 - **Complete Restaurant Management**: Menu management, order tracking, analytics, and settings
+- **Role-Based Access Control**: Staff and Manager roles with different permissions
+- **Real-time Order Management**: Live order updates with status tracking
+- **Advanced Order Features**: Support for menu customizations, options, and pricing
+- **Analytics Dashboard**: Revenue tracking, order statistics, and performance metrics
 - **Real-time Data**: Built with React Query for efficient data fetching and caching
 - **Type Safety**: Full TypeScript implementation with comprehensive type definitions
 - **Modern UI**: Built with shadcn/ui components and Tailwind CSS
@@ -47,7 +51,42 @@ src/
 │       ├── layout.tsx                 # Dashboard layout with navigation
 │       ├── page.tsx                   # Dashboard overview
 │       ├── login/page.tsx             # Authentication page
+│       ├── register/page.tsx          # Registration page
+│       ├── forgot-password/page.tsx   # Password reset page
 │       ├── menu/page.tsx              # Menu management
+│       ├── orders/page.tsx            # Order management
+│       ├── analytics/page.tsx         # Analytics dashboard
+│       └── settings/page.tsx          # Restaurant settings
+├── components/
+│   ├── providers/
+│   │   └── RestaurantQueryProvider.tsx # React Query configuration
+│   ├── restaurant/
+│   │   ├── RestaurantDashboard.tsx    # Main dashboard component
+│   │   ├── RestaurantLayout.tsx       # Dashboard layout
+│   │   ├── auth/
+│   │   │   └── RestaurantLogin.tsx    # Login component
+│   │   ├── menu/
+│   │   │   └── MenuManagement.tsx     # Menu management
+│   │   ├── orders/
+│   │   │   └── OrderManagement.tsx    # Order management
+│   │   ├── analytics/
+│   │   │   └── Analytics.tsx          # Analytics dashboard
+│   │   └── settings/
+│   │       └── Settings.tsx           # Restaurant settings
+│   ├── sections/
+│   │   ├── HeroSection.tsx            # Landing page hero
+│   │   ├── FeaturesSection.tsx        # Features showcase
+│   │   ├── AboutSection.tsx           # About section
+│   │   ├── RestaurantLogos.tsx        # Restaurant logos scroll
+│   │   ├── Navbar.tsx                 # Navigation bar
+│   │   └── Footer.tsx                 # Footer
+│   └── ui/                            # shadcn/ui components
+├── lib/
+│   ├── api.ts                         # API client and endpoints
+│   └── utils.ts                       # Utility functions
+└── types/
+    └── restaurant.ts                  # TypeScript type definitions
+```
 │       ├── orders/page.tsx            # Order management
 │       ├── analytics/page.tsx         # Analytics dashboard
 │       └── settings/page.tsx          # Restaurant settings

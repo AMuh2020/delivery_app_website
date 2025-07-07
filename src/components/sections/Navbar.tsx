@@ -37,10 +37,10 @@ export default function Navbar() {
             */}
             <div className="relative">
               <Image 
-                src="/images/logo.png" 
+                src="/images/GbeWa.png" 
                 alt="Gbewa Logo" 
                 width={120}
-                height={40}
+                height={120}
                 className="h-8 w-auto"
                 priority
                 // You can uncomment this if you want a fallback
@@ -50,9 +50,9 @@ export default function Navbar() {
             </div>
             
             {/* Optional tagline badge */}
-            <Badge variant="secondary" className="hidden md:inline-flex text-xs">
+            {/* <Badge variant="secondary" className="hidden md:inline-flex text-xs">
               Fast Delivery
-            </Badge>
+            </Badge> */}
           </div>
 
           {/* Desktop Navigation - Center */}

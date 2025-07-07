@@ -1,3 +1,5 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -6,6 +8,8 @@ import {
   Globe, 
   Award
 } from "lucide-react";
+
+import Image from "next/image"
 
 export default function AboutSection() {
   return (
@@ -106,7 +110,7 @@ export default function AboutSection() {
                 </p>
                 
                 {/* App store badges container */}
-                <div className="space-y-4">
+                <div className="align-middle flex gap-4 flex-col sm:flex-row justify-center">
                   {/* 
                     Replace these divs with official app store badges
                     Apple: https://developer.apple.com/app-store/marketing/guidelines/
@@ -114,20 +118,24 @@ export default function AboutSection() {
                   */}
                   
                   {/* iOS App Store Badge Placeholder */}
-                  <div className="h-14 w-full bg-black rounded-lg flex items-center justify-center cursor-pointer hover:bg-black/80 transition-colors">
-                    <div className="text-white text-center">
-                      <div className="text-xs">Download on the</div>
-                      <div className="text-lg font-semibold">App Store</div>
-                    </div>
-                  </div>
+                  <Image
+                    src="/images/badges/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg" // Replace with your badge image
+                    alt="Download on the App Store"
+                    width={160}
+                    height={56}
+                    className=" h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
+                    onClick={() => window.open('https://apps.apple.com/app/id1234567890', '_blank')}
+                  />
                   
                   {/* Google Play Badge Placeholder */}
-                  <div className="h-14 w-full bg-black rounded-lg flex items-center justify-center cursor-pointer hover:bg-black/80 transition-colors">
-                    <div className="text-white text-center">
-                      <div className="text-xs">Get it on</div>
-                      <div className="text-lg font-semibold">Google Play</div>
-                    </div>
-                  </div>
+                  <Image
+                    src="/images/badges/GetItOnGooglePlay_Badge_Web_color_English.png" // Replace with your badge image
+                    alt="Get it on Google Play"
+                    width={173}
+                    height={56}
+                    className="h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
+                    onClick={() => window.open('https://play.google.com/store/apps/details?id=com.example.gbewa', '_blank')}
+                  />
                 </div>
 
                 {/* Special offer banner */}

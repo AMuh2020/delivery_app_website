@@ -19,6 +19,7 @@ export default function RestaurantLogin() {
   const [formData, setFormData] = useState<LoginCredentials>({
     email: '',
     password: '',
+    user_type: 'restaurant_staff',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -30,8 +31,18 @@ export default function RestaurantLogin() {
     mutationFn: authAPI.login,
     onSuccess: (data) => {
       try {
-        // Store token in localStorage
-        localStorage.setItem('restaurant_token', data.token);
+        // Store token and user data in localStorage
+        localStorage.setItem('restaurant_auth_token', data.auth_token);
+        localStorage.setItem('restaurant_user_data', JSON.stringify({
+          id: data.user_id,
+          email: data.email,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          username: data.username,
+          phone_number: data.phone_number,
+          user_type: data.user_type,
+          staff_details: data.staff_details,
+        }));
         
         // Clear any errors
         setErrors({});

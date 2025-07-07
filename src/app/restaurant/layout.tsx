@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import RestaurantQueryProvider from "@/components/providers/RestaurantQueryProvider";
 
 export const metadata: Metadata = {
   title: "Restaurant Dashboard - Gbewa",
@@ -11,8 +12,10 @@ export default function RestaurantRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-gray-50">
-      {children}
-    </div>
+    <RestaurantQueryProvider>
+      <div className="min-h-screen bg-gray-50">
+        {children}
+      </div>
+    </RestaurantQueryProvider>
   );
 }
