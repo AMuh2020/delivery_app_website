@@ -57,14 +57,16 @@ export default function Footer() {
             {/* Social media links - you can replace with actual links */}
             <div className="flex space-x-4">
               <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700"
-              onClick={() => window.open('https://www.facebook.com/gbewa', '_blank')}
+              onClick={() => window.open('https://www.facebook.com/profile.php?id=61577225527938', '_blank')}
               >
                 <Facebook className="w-4 h-4" />
               </Button>
-              <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700">
+              {/* <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700">
                 <Twitter className="w-4 h-4" />
-              </Button>
-              <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700">
+              </Button> */}
+              <Button size="sm" variant="outline" className="border-gray-600 text-gray-300 hover:bg-gray-700"
+              onClick={() => window.open('https://www.instagram.com/gbewa_/', '_blank')}
+              >
                 <Instagram className="w-4 h-4" />
               </Button>
             </div>
@@ -106,7 +108,7 @@ export default function Footer() {
                 <MapPin className="w-5 h-5 mt-0.5 text-primary" />
                 <div>
                   <p>123 Food Street</p>
-                  <p>Lagos, Nigeria</p>
+                  <p>Ilorin, Nigeria</p>
                 </div>
               </div>
               
