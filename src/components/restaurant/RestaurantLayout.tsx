@@ -40,7 +40,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
 
   // Check authentication on mount
   useEffect(() => {
-    const token = localStorage.getItem('restaurant_token');
+    const token = localStorage.getItem('restaurant_auth_token');
     if (token) {
       setIsAuthenticated(true);
     } else {

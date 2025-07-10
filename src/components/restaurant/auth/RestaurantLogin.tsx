@@ -30,6 +30,7 @@ export default function RestaurantLogin() {
   const loginMutation = useMutation({
     mutationFn: authAPI.login,
     onSuccess: (data) => {
+      console.log('Login successful:', data);
       try {
         // Store token and user data in localStorage
         localStorage.setItem('restaurant_auth_token', data.auth_token);
@@ -43,7 +44,7 @@ export default function RestaurantLogin() {
           user_type: data.user_type,
           staff_details: data.staff_details,
         }));
-        
+        console.log('Login successful, credentials stored in localStorage');
         // Clear any errors
         setErrors({});
         
@@ -135,7 +136,7 @@ export default function RestaurantLogin() {
             Place your logo file in: public/images/logo.png
           */}
           <Image 
-            src="/images/logo.png" 
+            src="/images/GbeWa.png" 
             alt="Gbewa Restaurant" 
             width={150}
             height={50}
