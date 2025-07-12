@@ -84,7 +84,7 @@ export default function BetaTestingSection() {
                 className="bg-accent hover:bg-accent/90 text-white px-8 py-3 text-lg"
                 asChild
               >
-                <a href="https://forms.google.com/your-form-id-here" target="_blank" rel="noopener noreferrer">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSfoh7G7OA39q0XCjQhR-U85aT5N_ilINIXZwXW0g-soPOiyHw/viewform?usp=dialog" target="_blank" rel="noopener noreferrer">
                   <TestTube className="w-5 h-5 mr-2" />
                   Join Beta Testing Program
                 </a>
