@@ -24,11 +24,19 @@ export const metadata: Metadata = {
     description: "Experience the fastest food delivery in your city with Gbewa. Fresh meals from your favorite restaurants delivered to your doorstep in 30 minutes or less.",
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: "/images/GbeWa.png", // Replace with your actual OG image path
+        width: 1200,
+        height: 1200,
+        alt: "Gbewa - Fast Food Delivery App",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Gbewa - Fast Food Delivery App",
-    description: "Experience the fastest food delivery in your city with Gbewa. Fresh meals from your favorite restaurants delivered to your doorstep in 30 minutes or less.",
+    description: "Experience the fastest food delivery in your Ilorin with Gbewa. Fresh meals from your favorite restaurants delivered to your doorstep in 30 minutes or less.",
   },
 };
 

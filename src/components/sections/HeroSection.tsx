@@ -7,8 +7,8 @@ import Image from "next/image";
 
 export default function HeroSection() {
   return (
-    // Main hero section with gradient background and padding for fixed navbar
-    <section className="relative bg-gradient-to-b from-primary/10 via-background to-background min-h-screen flex items-center pt-16">
+    // Main hero section with gradient background and padding for fixed navbar and beta banner
+    <section className="relative bg-gradient-to-b from-primary/10 via-background to-background min-h-screen flex items-center pt-28">
       <div className="container mx-auto px-4 py-16">
         {/* Two-column layout: text content on left, phone mockup on right */}
         <div className="grid lg:grid-cols-2 gap-12 items-center">

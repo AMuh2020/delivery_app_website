@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
+import Link from "next/link";
 import { 
   MapPin, 
   Phone, 
@@ -92,7 +93,7 @@ export default function Footer() {
             <ul className="space-y-2 text-gray-300">
               <li><a href="#" className="hover:text-primary transition-colors">Help Center</a></li>
               <li><a href="#contact" className="hover:text-primary transition-colors">Contact Us</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+              <li><Link href="/privacy-policy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
               <li><a href="#" className="hover:text-primary transition-colors">Terms of Service</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Refund Policy</a></li>
             </ul>

@@ -15,6 +15,7 @@ export default function Navbar() {
     { name: "Home", href: "#home" },
     { name: "Features", href: "#features" },
     { name: "Restaurants", href: "#restaurants" },
+    { name: "Beta Testing", href: "#beta" },
     { name: "About", href: "#about" },
     { name: "Contact", href: "#contact" },
   ];
@@ -25,7 +26,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+    <nav className="fixed top-12 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-b border-border">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo Section - Left side */}
@@ -81,10 +82,10 @@ export default function Navbar() {
             </Button>
             
             {/* Contact phone button */}
-            <Button variant="outline" size="sm" className="border-primary/20 text-primary hover:bg-primary/10">
+            {/* <Button variant="outline" size="sm" className="border-primary/20 text-primary hover:bg-primary/10">
               <Phone className="w-4 h-4 mr-2" />
               Call Now
-            </Button>
+            </Button> */}
             
             {/* Download app button */}
             <Button size="sm" className="bg-primary hover:bg-primary/90">
