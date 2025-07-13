@@ -10,11 +10,14 @@ import Footer from "@/components/sections/Footer";
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">
-      {/* Beta warning banner at the very top */}
-      <BetaBanner />
+      <div className="fixed top-0 left-0 right-0">
+        {/* Beta warning banner at the very top */}
+        <BetaBanner />
+        
+        {/* Navigation header - fixed at top */}
+        <Navbar />
+      </div>
       
-      {/* Navigation header - fixed at top */}
-      <Navbar />
       
       {/* Main content sections with IDs for navigation */}
       <section id="home">
