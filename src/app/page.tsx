@@ -10,7 +10,7 @@ import Footer from "@/components/sections/Footer";
 export default function Home() {
   return (
     <div className="min-h-screen bg-background">
-      <div className="fixed top-0 left-0 right-0">
+      <div className="fixed top-0 left-0 right-0 z-50">
         {/* Beta warning banner at the very top */}
         <BetaBanner />
         
