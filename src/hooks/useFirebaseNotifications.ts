@@ -66,18 +66,18 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
           return 'desktop';
         };
 
-        // Send token to backend with user details
-        try {
-          await notificationsAPI.sendFCMToken(fcmToken, {
-            userAgent: navigator.userAgent,
-            platform: navigator.platform,
-            deviceType: getDeviceType(),
-          });
-          console.log("FCM token successfully sent to backend");
-        } catch (error) {
-          console.error("Error sending FCM token to backend:", error);
-          // Don't prevent the token from being set even if backend fails
-        }
+        // // Send token to backend with user details
+        // try {
+        //   await notificationsAPI.sendFCMToken(fcmToken, {
+        //     userAgent: navigator.userAgent,
+        //     platform: navigator.platform,
+        //     deviceType: getDeviceType(),
+        //   });
+        //   console.log("FCM token successfully sent to backend");
+        // } catch (error) {
+        //   console.error("Error sending FCM token to backend:", error);
+        //   // Don't prevent the token from being set even if backend fails
+        // }
       }
     } catch (error) {
       console.error("Error getting FCM token:", error);
