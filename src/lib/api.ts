@@ -1,4 +1,5 @@
 import axios from 'axios';
+// import Cookies from 'js-cookie';
 
 // Base API configuration
 // const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
@@ -11,7 +12,22 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true, // Enable cookies for cross-origin requests
+  xsrfCookieName: 'csrftoken',
+  xsrfHeaderName: 'X-CSRFToken'
 });
+
+// api.interceptors.request.use((config) => {
+//     // Django sets the CSRF token in a cookie named 'csrftoken'
+//     const csrftoken = Cookies.get('csrftoken');
+
+//     if (csrftoken) {
+//         config.headers['X-CSRFToken'] = csrftoken;
+//     }
+//     return config;
+// }, (error) => {
+//     return Promise.reject(error);
+// });
 
 // Helper function to get restaurant ID from user data
 const getRestaurantId = (): number | null => {
