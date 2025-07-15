@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useFirebaseNotifications } from '@/hooks/useFirebaseNotifications';
 import RestaurantQueryProvider from '@/components/providers/RestaurantQueryProvider';
 
 interface RestaurantLayoutProps {
@@ -37,6 +38,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const pathname = usePathname();
+  const { removeToken } = useFirebaseNotifications();
 
   // Check authentication on mount
   useEffect(() => {
@@ -96,8 +98,19 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
   };
 
   // Handle logout
-  const handleLogout = () => {
-    localStorage.removeItem('restaurant_token');
+  const handleLogout = async () => {
+    try {
+      // Remove FCM token from backend
+      await removeToken();
+    } catch (error) {
+      console.error('Error removing FCM token during logout:', error);
+    }
+    
+    // Clear local storage
+    localStorage.removeItem('restaurant_auth_token');
+    localStorage.removeItem('restaurant_user_data');
+    
+    // Update state and redirect
     setIsAuthenticated(false);
     router.push('/restaurant/login');
   };

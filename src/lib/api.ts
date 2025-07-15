@@ -572,6 +572,77 @@ export const notificationsAPI = {
     const response = await api.post(`/restaurants/${restaurantId}/notifications/mark-all-read/`);
     return response.data;
   },
+
+  // Send FCM token with user details
+  sendFCMToken: async (fcmToken: string, deviceInfo?: {
+    userAgent?: string;
+    platform?: string;
+    deviceType?: 'mobile' | 'desktop' | 'tablet';
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
+    // Get current user data from localStorage
+    const userData = typeof window !== 'undefined' ? localStorage.getItem('restaurant_user_data') : null;
+    let user = null;
+    
+    if (userData) {
+      try {
+        user = JSON.parse(userData);
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+      }
+    }
+
+    const payload = {
+      fcm_token: fcmToken,
+      user_id: user?.id,
+      restaurant_id: restaurantId,
+      user_details: {
+        email: user?.email,
+        first_name: user?.first_name,
+        last_name: user?.last_name,
+        role: user?.staff_details?.role,
+        is_active: user?.is_active,
+        is_manager: user?.staff_details?.role === 'manager',
+      },
+      device_info: {
+        user_agent: deviceInfo?.userAgent || (typeof window !== 'undefined' ? window.navigator.userAgent : ''),
+        platform: deviceInfo?.platform || (typeof window !== 'undefined' ? window.navigator.platform : ''),
+        device_type: deviceInfo?.deviceType || 'desktop',
+        timestamp: new Date().toISOString(),
+      },
+    };
+
+    const response = await api.post(`/restaurants/${restaurantId}/fcm-tokens/`, payload);
+    return response.data;
+  },
+
+  // Update FCM token (in case token is refreshed)
+  updateFCMToken: async (oldToken: string, newToken: string) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
+    const payload = {
+      old_token: oldToken,
+      new_token: newToken,
+      timestamp: new Date().toISOString(),
+    };
+
+    const response = await api.patch(`/restaurants/${restaurantId}/fcm-tokens/update/`, payload);
+    return response.data;
+  },
+
+  // Remove FCM token (when user logs out or disables notifications)
+  removeFCMToken: async (fcmToken: string) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    
+    const response = await api.delete(`/restaurants/${restaurantId}/fcm-tokens/`, {
+      data: { fcm_token: fcmToken }
+    });
+    return response.data;
+  },
 };
 
 // Export the configured axios instance for custom requests

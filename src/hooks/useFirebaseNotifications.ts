@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { requestPermissionAndGetToken, onMessageListener } from "@/lib/firebase";
+import { notificationsAPI } from "@/lib/api";
 
 interface NotificationPayload {
   notification?: {
@@ -22,6 +23,7 @@ interface UseFirebaseNotificationsReturn {
   notification: NotificationPayload | null;
   requestPermission: () => Promise<void>;
   clearNotification: () => void;
+  removeToken: () => Promise<void>;
   isSupported: boolean;
 }
 
@@ -52,11 +54,30 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
       const fcmToken = await requestPermissionAndGetToken();
       if (fcmToken) {
         setToken(fcmToken);
-        // You can send this token to your backend to associate with the restaurant
         console.log("FCM Token:", fcmToken);
         
-        // TODO: Send token to your backend
-        // await sendTokenToBackend(fcmToken);
+        // Detect device type
+        const getDeviceType = (): 'mobile' | 'desktop' | 'tablet' => {
+          const userAgent = navigator.userAgent.toLowerCase();
+          if (/mobile|android|iphone|ipad|tablet/.test(userAgent)) {
+            if (/ipad|tablet/.test(userAgent)) return 'tablet';
+            return 'mobile';
+          }
+          return 'desktop';
+        };
+
+        // Send token to backend with user details
+        try {
+          await notificationsAPI.sendFCMToken(fcmToken, {
+            userAgent: navigator.userAgent,
+            platform: navigator.platform,
+            deviceType: getDeviceType(),
+          });
+          console.log("FCM token successfully sent to backend");
+        } catch (error) {
+          console.error("Error sending FCM token to backend:", error);
+          // Don't prevent the token from being set even if backend fails
+        }
       }
     } catch (error) {
       console.error("Error getting FCM token:", error);
@@ -112,11 +133,28 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     setNotification(null);
   }, []);
 
+  // Remove FCM token from backend (useful for logout)
+  const removeToken = useCallback(async () => {
+    if (!token) {
+      console.log("No token to remove");
+      return;
+    }
+
+    try {
+      await notificationsAPI.removeFCMToken(token);
+      console.log("FCM token successfully removed from backend");
+      setToken(null);
+    } catch (error) {
+      console.error("Error removing FCM token from backend:", error);
+    }
+  }, [token]);
+
   return {
     token,
     notification,
     requestPermission,
     clearNotification,
+    removeToken,
     isSupported,
   };
 };
