@@ -125,7 +125,7 @@ export const authAPI = {
     email: string; 
     password: string; 
     user_type: string
-    fcm_token?: string; // Optional FCM token for notifications
+    fcm_token?: string; // fcm token from 
     device_info?: {
       userAgent?: string;
       platform?: string;
@@ -138,7 +138,7 @@ export const authAPI = {
       identifier: email,
       password,
       user_type, // e.g., 'restaurant_staff'
-      fcm_token,
+      fcm_token: localStorage.getItem('fcm_token') || fcm_token, // Use localStorage if available
       device_info: fcm_token ? {
         user_agent: device_info?.userAgent || (typeof window !== 'undefined' ? window.navigator.userAgent : ''),
         platform: device_info?.platform || (typeof window !== 'undefined' ? window.navigator.platform : ''),
@@ -590,50 +590,50 @@ export const notificationsAPI = {
     return response.data;
   },
 
-  // // Send FCM token with user details
-  // sendFCMToken: async (fcmToken: string, deviceInfo?: {
-  //   userAgent?: string;
-  //   platform?: string;
-  //   deviceType?: 'mobile' | 'desktop' | 'tablet';
-  // }) => {
-  //   const restaurantId = getRestaurantId();
-  //   if (!restaurantId) throw new Error('Restaurant ID not found');
+  // Send FCM token with user details (for token updates after login)
+  sendFCMToken: async (fcmToken: string, deviceInfo?: {
+    userAgent?: string;
+    platform?: string;
+    deviceType?: 'mobile' | 'desktop' | 'tablet';
+  }) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
     
-  //   // Get current user data from localStorage
-  //   const userData = typeof window !== 'undefined' ? localStorage.getItem('restaurant_user_data') : null;
-  //   let user = null;
+    // Get current user data from localStorage
+    const userData = typeof window !== 'undefined' ? localStorage.getItem('restaurant_user_data') : null;
+    let user = null;
     
-  //   if (userData) {
-  //     try {
-  //       user = JSON.parse(userData);
-  //     } catch (error) {
-  //       console.error('Error parsing user data:', error);
-  //     }
-  //   }
+    if (userData) {
+      try {
+        user = JSON.parse(userData);
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+      }
+    }
 
-  //   const payload = {
-  //     fcm_token: fcmToken,
-  //     user_id: user?.id,
-  //     restaurant_id: restaurantId,
-  //     user_details: {
-  //       email: user?.email,
-  //       first_name: user?.first_name,
-  //       last_name: user?.last_name,
-  //       role: user?.staff_details?.role,
-  //       is_active: user?.is_active,
-  //       is_manager: user?.staff_details?.role === 'manager',
-  //     },
-  //     device_info: {
-  //       user_agent: deviceInfo?.userAgent || (typeof window !== 'undefined' ? window.navigator.userAgent : ''),
-  //       platform: deviceInfo?.platform || (typeof window !== 'undefined' ? window.navigator.platform : ''),
-  //       device_type: deviceInfo?.deviceType || 'desktop',
-  //       timestamp: new Date().toISOString(),
-  //     },
-  //   };
+    const payload = {
+      fcm_token: fcmToken,
+      user_id: user?.id,
+      restaurant_id: restaurantId,
+      user_details: {
+        email: user?.email,
+        first_name: user?.first_name,
+        last_name: user?.last_name,
+        role: user?.staff_details?.role,
+        is_active: user?.is_active,
+        is_manager: user?.staff_details?.role === 'manager',
+      },
+      device_info: {
+        user_agent: deviceInfo?.userAgent || (typeof window !== 'undefined' ? window.navigator.userAgent : ''),
+        platform: deviceInfo?.platform || (typeof window !== 'undefined' ? window.navigator.platform : ''),
+        device_type: deviceInfo?.deviceType || 'desktop',
+        timestamp: new Date().toISOString(),
+      },
+    };
 
-  //   const response = await api.post(`/restaurants/${restaurantId}/fcm-tokens/`, payload);
-  //   return response.data;
-  // },
+    const response = await api.post(`/restaurants/${restaurantId}/fcm-tokens/`, payload);
+    return response.data;
+  },
 
   // Update FCM token (in case token is refreshed)
   updateFCMToken: async (oldToken: string, newToken: string) => {
