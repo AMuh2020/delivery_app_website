@@ -254,7 +254,7 @@ export default function RestaurantLogin() {
               </div>
               {notificationPermission === 'granted' && fcmToken && (
                 <p className="text-xs text-gray-600 mt-1">
-                  You'll receive real-time notifications for new orders and updates
+                  You&pos;ll receive real-time notifications for new orders and updates
                 </p>
               )}
               {notificationPermission === 'denied' && (
