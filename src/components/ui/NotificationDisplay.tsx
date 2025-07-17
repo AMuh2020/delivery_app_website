@@ -16,14 +16,18 @@ const getNotificationIcon = (type: string) => {
   switch (type) {
     case "new_order":
       return <Bell className="h-5 w-5 text-blue-500" />;
-    case "order_confirmed":
+    case "order_accepted":
+      return <CheckCircle className="h-5 w-5 text-blue-500" />;
+    case "order_assigned":
+      return <Truck className="h-5 w-5 text-indigo-500" />;
+    case "order_paid":
       return <CheckCircle className="h-5 w-5 text-green-500" />;
     case "order_preparing":
-      return <Clock className="h-5 w-5 text-yellow-500" />;
+      return <Clock className="h-5 w-5 text-purple-500" />;
     case "order_ready":
       return <CheckCircle className="h-5 w-5 text-green-500" />;
-    case "order_out_for_delivery":
-      return <Truck className="h-5 w-5 text-blue-500" />;
+    case "order_on_the_way":
+      return <Truck className="h-5 w-5 text-orange-500" />;
     case "order_delivered":
       return <CheckCircle className="h-5 w-5 text-green-600" />;
     case "order_cancelled":
@@ -37,14 +41,18 @@ const getNotificationColor = (type: string) => {
   switch (type) {
     case "new_order":
       return "bg-blue-50 border-blue-200";
-    case "order_confirmed":
+    case "order_accepted":
+      return "bg-blue-50 border-blue-200";
+    case "order_assigned":
+      return "bg-indigo-50 border-indigo-200";
+    case "order_paid":
     case "order_ready":
     case "order_delivered":
       return "bg-green-50 border-green-200";
     case "order_preparing":
-      return "bg-yellow-50 border-yellow-200";
-    case "order_out_for_delivery":
-      return "bg-blue-50 border-blue-200";
+      return "bg-purple-50 border-purple-200";
+    case "order_on_the_way":
+      return "bg-orange-50 border-orange-200";
     case "order_cancelled":
       return "bg-red-50 border-red-200";
     default:

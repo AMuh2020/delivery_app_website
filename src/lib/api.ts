@@ -4,7 +4,7 @@ import axios from 'axios';
 // Base API configuration
 // const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://amalgbewa.com/api'; 
-
+console.log('API Base URL:', API_BASE_URL);
 // Create axios instance with default config
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -567,28 +567,28 @@ export const analyticsAPI = {
 // Notifications API calls
 export const notificationsAPI = {
   // Get notifications
-  getNotifications: async (page: number = 1, limit: number = 20) => {
-    const restaurantId = getRestaurantId();
-    if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.get(`/restaurants/${restaurantId}/notifications/?page=${page}&limit=${limit}`);
-    return response.data;
-  },
+  // getNotifications: async (page: number = 1, limit: number = 20) => {
+  //   const restaurantId = getRestaurantId();
+  //   if (!restaurantId) throw new Error('Restaurant ID not found');
+  //   const response = await api.get(`/restaurants/${restaurantId}/notifications/?page=${page}&limit=${limit}`);
+  //   return response.data;
+  // },
 
-  // Mark notification as read
-  markAsRead: async (id: number) => {
-    const restaurantId = getRestaurantId();
-    if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.patch(`/restaurants/${restaurantId}/notifications/${id}/`, { is_read: true });
-    return response.data;
-  },
+  // // Mark notification as read
+  // markAsRead: async (id: number) => {
+  //   const restaurantId = getRestaurantId();
+  //   if (!restaurantId) throw new Error('Restaurant ID not found');
+  //   const response = await api.patch(`/restaurants/${restaurantId}/notifications/${id}/`, { is_read: true });
+  //   return response.data;
+  // },
 
-  // Mark all notifications as read
-  markAllAsRead: async () => {
-    const restaurantId = getRestaurantId();
-    if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.post(`/restaurants/${restaurantId}/notifications/mark-all-read/`);
-    return response.data;
-  },
+  // // Mark all notifications as read
+  // markAllAsRead: async () => {
+  //   const restaurantId = getRestaurantId();
+  //   if (!restaurantId) throw new Error('Restaurant ID not found');
+  //   const response = await api.post(`/restaurants/${restaurantId}/notifications/mark-all-read/`);
+  //   return response.data;
+  // },
 
   // Send FCM token with user details (for token updates after login)
   sendFCMToken: async (fcmToken: string, deviceInfo?: {

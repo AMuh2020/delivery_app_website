@@ -11,14 +11,16 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: '*.herokuapp.com',
+        hostname: 'amalgbewa.com',
+        port: '',
         pathname: '/media/**',
       },
-      {
-        protocol: 'https',
-        hostname: '*.railway.app',
-        pathname: '/media/**',
-      },
+      // {
+      //   protocol: 'http',
+      //   hostname: '192.168.68.51',
+      //   port: '8000',
+      //   pathname: '/media/**',
+      // },
     ],
   },
 };

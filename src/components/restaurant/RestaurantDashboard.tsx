@@ -89,27 +89,32 @@ export default function RestaurantDashboard() {
       [OrderStatus.ACCEPTED]: { 
         color: 'bg-blue-100 text-blue-800', 
         icon: CheckCircle,
-        label: 'Accepted'
+        label: 'Restaurant Accepted'
       },
-      [OrderStatus.CONFIRMED]: { 
-        color: 'bg-blue-100 text-blue-800', 
+      [OrderStatus.ASSIGNED]: { 
+        color: 'bg-indigo-100 text-indigo-800', 
+        icon: Users,
+        label: 'Assigned to Driver'
+      },
+      [OrderStatus.PAID]: { 
+        color: 'bg-green-100 text-green-800', 
         icon: CheckCircle,
-        label: 'Confirmed'
+        label: 'Payment Confirmed'
       },
       [OrderStatus.PREPARING]: { 
-        color: 'bg-orange-100 text-orange-800', 
+        color: 'bg-purple-100 text-purple-800', 
         icon: Clock,
         label: 'Preparing'
       },
       [OrderStatus.READY]: { 
         color: 'bg-green-100 text-green-800', 
         icon: CheckCircle,
-        label: 'Ready'
+        label: 'Ready for Pickup'
       },
-      [OrderStatus.PICKED_UP]: { 
-        color: 'bg-purple-100 text-purple-800', 
+      [OrderStatus.ON_THE_WAY]: { 
+        color: 'bg-orange-100 text-orange-800', 
         icon: Users,
-        label: 'Picked Up'
+        label: 'On the Way'
       },
       [OrderStatus.DELIVERED]: { 
         color: 'bg-green-100 text-green-800', 

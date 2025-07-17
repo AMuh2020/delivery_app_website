@@ -123,10 +123,12 @@ export default function OrderManagement() {
       case "pending":
         return <Clock className="h-4 w-4" />;
       case "accepted":
-      case "confirmed":
+      case "assigned":
+      case "paid":
       case "preparing":
         return <Clock className="h-4 w-4" />;
       case "ready":
+      case "on_the_way":
       case "delivered":
         return <CheckCircle className="h-4 w-4" />;
       case "cancelled":
@@ -184,10 +186,12 @@ export default function OrderManagement() {
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="accepted">Accepted</SelectItem>
-            <SelectItem value="confirmed">Confirmed</SelectItem>
+            <SelectItem value="accepted">Restaurant Accepted</SelectItem>
+            <SelectItem value="assigned">Assigned to Driver</SelectItem>
+            <SelectItem value="paid">Payment Confirmed</SelectItem>
             <SelectItem value="preparing">Preparing</SelectItem>
-            <SelectItem value="ready">Ready</SelectItem>
+            <SelectItem value="ready">Ready for Pickup</SelectItem>
+            <SelectItem value="on_the_way">On the Way</SelectItem>
             <SelectItem value="delivered">Delivered</SelectItem>
             <SelectItem value="cancelled">Cancelled</SelectItem>
           </SelectContent>
@@ -215,9 +219,8 @@ export default function OrderManagement() {
                 <TableHead>Order ID</TableHead>
                 <TableHead>Items</TableHead>
                 <TableHead>Total</TableHead>
-                <TableHead>Status</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead className="w-80">Status & Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -249,43 +252,58 @@ export default function OrderManagement() {
                     {formatDate(order.order_date || order.created_at)}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      {/* Status badge */}
                       {getStatusBadge(order.status)}
+                      
+                      {/* Quick action buttons for modifiable statuses */}
                       {canModifyOrderStatus(order.status) && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreHorizontal className="h-4 w-4" />
+                        <div className="flex items-center space-x-1">
+                          {getNextStatuses(order.status).map((status) => (
+                            <Button
+                              key={status}
+                              variant={status === OrderStatus.CANCELLED ? "destructive" : "outline"}
+                              size="sm"
+                              onClick={() => handleStatusUpdate(order.id, status)}
+                              className="h-7 px-2 text-xs"
+                            >
+                              {getStatusActionLabel(status)}
                             </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Update Status</DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            {getNextStatuses(order.status).map((status) => (
-                              <DropdownMenuItem
-                                key={status}
-                                onClick={() => handleStatusUpdate(order.id, status)}
-                                className={status === OrderStatus.CANCELLED ? 'text-red-600' : ''}
-                              >
-                                {getStatusActionLabel(status)}
-                              </DropdownMenuItem>
-                            ))}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onClick={() => handleViewDetails(order)}>
-                              View Details
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                          ))}
+                        </div>
                       )}
-                      {!canModifyOrderStatus(order.status) && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleViewDetails(order)}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      )}
+                      
+                      {/* Menu for more options */}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuSeparator />
+                          {canModifyOrderStatus(order.status) && (
+                            <>
+                              <DropdownMenuLabel>Update Status</DropdownMenuLabel>
+                              {getNextStatuses(order.status).map((status) => (
+                                <DropdownMenuItem
+                                  key={status}
+                                  onClick={() => handleStatusUpdate(order.id, status)}
+                                  className={status === OrderStatus.CANCELLED ? 'text-red-600' : ''}
+                                >
+                                  {getStatusActionLabel(status)}
+                                </DropdownMenuItem>
+                              ))}
+                              <DropdownMenuSeparator />
+                            </>
+                          )}
+                          <DropdownMenuItem onClick={() => handleViewDetails(order)}>
+                            <Eye className="h-4 w-4 mr-2" />
+                            View Details
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </TableCell>
                 </TableRow>

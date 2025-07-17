@@ -187,10 +187,11 @@ export interface OptionChoice {
 export enum OrderStatus {
   PENDING = 'pending',
   ACCEPTED = 'accepted',
-  CONFIRMED = 'confirmed',
+  ASSIGNED = 'assigned',
+  PAID = 'paid',
   PREPARING = 'preparing',
   READY = 'ready',
-  PICKED_UP = 'picked_up',
+  ON_THE_WAY = 'on_the_way',
   DELIVERED = 'delivered',
   CANCELLED = 'cancelled',
 }

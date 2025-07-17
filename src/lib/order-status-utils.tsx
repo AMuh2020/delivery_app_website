@@ -5,17 +5,18 @@ import { OrderStatus } from "@/types/restaurant";
  * Configuration for order status badges
  */
 export const statusConfig: Record<OrderStatus, { 
-  variant: "outline" | "secondary" | "destructive", 
+  variant: "outline" | "secondary" | "destructive" | "default", 
   color: string, 
   label: string 
 }> = {
-  [OrderStatus.PENDING]: { variant: "outline", color: "text-yellow-600", label: "Pending" },
-  [OrderStatus.ACCEPTED]: { variant: "outline", color: "text-blue-600", label: "Accepted" },
-  [OrderStatus.CONFIRMED]: { variant: "outline", color: "text-blue-600", label: "Confirmed" },
-  [OrderStatus.PREPARING]: { variant: "outline", color: "text-purple-600", label: "Preparing" },
-  [OrderStatus.READY]: { variant: "outline", color: "text-green-600", label: "Ready for Pickup" },
-  [OrderStatus.PICKED_UP]: { variant: "secondary", color: "text-orange-600", label: "Picked Up (Driver)" },
-  [OrderStatus.DELIVERED]: { variant: "secondary", color: "text-green-700", label: "Delivered" },
+  [OrderStatus.PENDING]: { variant: "outline", color: "text-yellow-600 border-yellow-300", label: "Pending" },
+  [OrderStatus.ACCEPTED]: { variant: "outline", color: "text-blue-600 border-blue-300", label: "Restaurant Accepted" },
+  [OrderStatus.ASSIGNED]: { variant: "outline", color: "text-indigo-600 border-indigo-300", label: "Assigned to Driver" },
+  [OrderStatus.PAID]: { variant: "default", color: "text-green-700 bg-green-100", label: "Payment Confirmed" },
+  [OrderStatus.PREPARING]: { variant: "outline", color: "text-purple-600 border-purple-300", label: "Preparing" },
+  [OrderStatus.READY]: { variant: "outline", color: "text-green-600 border-green-300", label: "Ready for Pickup" },
+  [OrderStatus.ON_THE_WAY]: { variant: "secondary", color: "text-orange-600 bg-orange-100", label: "On the Way" },
+  [OrderStatus.DELIVERED]: { variant: "secondary", color: "text-green-700 bg-green-200", label: "Delivered" },
   [OrderStatus.CANCELLED]: { variant: "destructive", color: "text-white", label: "Cancelled" },
 };
 
@@ -40,13 +41,15 @@ export const getNextOrderStatuses = (currentStatus: OrderStatus): OrderStatus[] 
       return [OrderStatus.ACCEPTED, OrderStatus.CANCELLED];
     case OrderStatus.ACCEPTED:
       return [OrderStatus.PREPARING, OrderStatus.CANCELLED];
-    case OrderStatus.CONFIRMED:
+    case OrderStatus.ASSIGNED:
+      return [OrderStatus.PREPARING, OrderStatus.CANCELLED];
+    case OrderStatus.PAID:
       return [OrderStatus.PREPARING, OrderStatus.CANCELLED];
     case OrderStatus.PREPARING:
       return [OrderStatus.READY, OrderStatus.CANCELLED];
     case OrderStatus.READY:
       return []; // Restaurant cannot change status beyond READY
-    case OrderStatus.PICKED_UP:
+    case OrderStatus.ON_THE_WAY:
     case OrderStatus.DELIVERED:
       return []; // Handled by driver, restaurant cannot change
     case OrderStatus.CANCELLED:
@@ -63,7 +66,8 @@ export const canRestaurantModifyOrderStatus = (status: OrderStatus): boolean => 
   return [
     OrderStatus.PENDING,
     OrderStatus.ACCEPTED,
-    OrderStatus.CONFIRMED,
+    OrderStatus.ASSIGNED,
+    OrderStatus.PAID,
     OrderStatus.PREPARING
   ].includes(status);
 };
@@ -93,8 +97,12 @@ export const getOrderStatusMessage = (status: OrderStatus): string | null => {
   switch (status) {
     case OrderStatus.READY:
       return "Waiting for driver pickup";
-    case OrderStatus.PICKED_UP:
-      return "Driver has picked up order";
+    case OrderStatus.ASSIGNED:
+      return "Driver has been assigned";
+    case OrderStatus.PAID:
+      return "Payment confirmed, ready to prepare";
+    case OrderStatus.ON_THE_WAY:
+      return "Driver is on the way to deliver";
     case OrderStatus.DELIVERED:
       return "Order has been delivered";
     case OrderStatus.CANCELLED:
