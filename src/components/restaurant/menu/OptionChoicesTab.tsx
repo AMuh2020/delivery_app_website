@@ -219,10 +219,10 @@ export default function OptionChoicesTab({ menuItems, isLoading, error }: Option
                                 <div className="font-medium">{choice.name}</div>
                                 <div className="text-sm text-gray-500">
                                   {choice.description && <span>{choice.description} • </span>}
-                                  {choice.price_modifier !== "0.00" && (
-                                    <span>+{formatCurrency(parseFloat(choice.price_modifier))} • </span>
-                                  )}
-                                  {choice.is_available ? "Available" : "Unavailable"}
+                                  {/* {choice.price_modifier !== "0.00" && ( */}
+                                    <span>+{formatCurrency(parseFloat(choice.price_modifier))}</span>
+                                  {/* )} */}
+                                  {/* {choice.is_available ? "Available" : "Unavailable"} */}
                                 </div>
                               </div>
                               <div className="flex space-x-2">

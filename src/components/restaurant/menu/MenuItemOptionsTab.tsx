@@ -29,8 +29,8 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
     name: "",
     description: "",
     is_required: false,
-    min_selections: 0,
-    max_selections: 1,
+    min_choices: 0,
+    max_choices: 1,
     display_order: 0,
   });
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
@@ -75,8 +75,8 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
       name: "",
       description: "",
       is_required: false,
-      min_selections: 0,
-      max_selections: 1,
+      min_choices: 0,
+      max_choices: 1,
       display_order: 0,
     });
     setSelectedOption(null);
@@ -89,8 +89,8 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
       name: option.name,
       description: option.description || "",
       is_required: option.is_required,
-      min_selections: option.min_selections,
-      max_selections: option.max_selections,
+      min_choices: option.min_choices,
+      max_choices: option.max_choices,
       display_order: option.display_order || 0,
     });
     setIsEditDialogOpen(true);
@@ -201,7 +201,7 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
                           <div className="text-sm text-gray-500">
                             {option.description && <span>{option.description} • </span>}
                             {option.is_required ? "Required" : "Optional"} • 
-                            {option.min_selections}-{option.max_selections} selections
+                            {option.min_choices}-{option.max_choices} selections
                           </div>
                         </div>
                         <div className="flex space-x-2">
@@ -276,8 +276,8 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
                   id="option-min"
                   type="number"
                   min="0"
-                  value={formData.min_selections}
-                  onChange={(e) => setFormData({ ...formData, min_selections: parseInt(e.target.value) || 0 })}
+                  value={formData.min_choices}
+                  onChange={(e) => setFormData({ ...formData, min_choices: parseInt(e.target.value) || 0 })}
                 />
               </div>
               <div>
@@ -286,8 +286,8 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
                   id="option-max"
                   type="number"
                   min="1"
-                  value={formData.max_selections}
-                  onChange={(e) => setFormData({ ...formData, max_selections: parseInt(e.target.value) || 1 })}
+                  value={formData.max_choices}
+                  onChange={(e) => setFormData({ ...formData, max_choices: parseInt(e.target.value) || 1 })}
                 />
               </div>
             </div>
@@ -344,8 +344,8 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
                   id="edit-option-min"
                   type="number"
                   min="0"
-                  value={formData.min_selections}
-                  onChange={(e) => setFormData({ ...formData, min_selections: parseInt(e.target.value) || 0 })}
+                  value={formData.min_choices}
+                  onChange={(e) => setFormData({ ...formData, min_choices: parseInt(e.target.value) || 0 })}
                 />
               </div>
               <div>
@@ -354,8 +354,8 @@ export default function MenuItemOptionsTab({ menuItems, isLoading, error }: Menu
                   id="edit-option-max"
                   type="number"
                   min="1"
-                  value={formData.max_selections}
-                  onChange={(e) => setFormData({ ...formData, max_selections: parseInt(e.target.value) || 1 })}
+                  value={formData.max_choices}
+                  onChange={(e) => setFormData({ ...formData, max_choices: parseInt(e.target.value) || 1 })}
                 />
               </div>
             </div>

@@ -35,7 +35,7 @@ export default function MenuItemsTab({ menuItems, categories, isLoading, error }
     name: "",
     description: "",
     price: "",
-    category: "",
+    category_id: "", // new field for category ID, only used in form
     image: null as File | null,
     is_available: true,
   });
@@ -109,7 +109,7 @@ export default function MenuItemsTab({ menuItems, categories, isLoading, error }
       name: "",
       description: "",
       price: "",
-      category: "",
+      category_id: "", // new field for category ID, only used in form
       image: null,
       is_available: true,
     });
@@ -123,7 +123,7 @@ export default function MenuItemsTab({ menuItems, categories, isLoading, error }
       name: item.name,
       description: item.description,
       price: item.price.toString(),
-      category: item.category.id.toString(),
+      category_id: item.category.id.toString(),
       image: null,
       is_available: item.is_available,
     });
@@ -153,7 +153,7 @@ export default function MenuItemsTab({ menuItems, categories, isLoading, error }
       name: formData.name,
       description: formData.description,
       price: formData.price,
-      category: formData.category,
+      category_id: formData.category_id,
       image: formData.image || undefined,
       is_available: formData.is_available,
     };
@@ -249,7 +249,7 @@ export default function MenuItemsTab({ menuItems, categories, isLoading, error }
               </div>
               <div>
                 <Label htmlFor="category">Category</Label>
-                <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+                <Select value={formData.category_id} onValueChange={(value) => setFormData({ ...formData, category_id: value })}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
@@ -445,7 +445,7 @@ export default function MenuItemsTab({ menuItems, categories, isLoading, error }
             </div>
             <div>
               <Label htmlFor="edit-category">Category</Label>
-              <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+              <Select value={formData.category_id} onValueChange={(value) => setFormData({ ...formData, category_id: value })}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>

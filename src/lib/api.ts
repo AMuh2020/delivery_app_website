@@ -233,7 +233,7 @@ export const menuAPI = {
     name: string;
     description?: string;
     price: string;
-    category: string;
+    category_id: string;
     is_available?: boolean;
     image?: File | string;
   }) => {
@@ -447,6 +447,7 @@ export const menuAPI = {
     is_available: boolean;
     display_order?: number;
   }) => {
+    // rename price_modifier to price_impact
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
     

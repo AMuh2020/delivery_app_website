@@ -102,8 +102,8 @@ export interface MenuItemOption {
   name: string;
   description?: string;
   is_required: boolean;
-  min_selections: number;
-  max_selections: number;
+  min_choices: number;
+  max_choices: number;
   display_order?: number;
   menu_item: number;
   choices: MenuItemOptionChoice[];
