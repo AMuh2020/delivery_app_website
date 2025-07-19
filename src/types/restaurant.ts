@@ -13,6 +13,15 @@ export interface RegisterData {
   address: string;
 }
 
+// Cuisine types
+export interface Cuisine {
+  id: number;
+  name: string;
+  description?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface AuthResponse {
   message: string;
   auth_token: string;
@@ -55,15 +64,30 @@ export enum StaffRole {
 export interface Restaurant {
   id: number;
   name: string;
-  description: string;
-  phone: string;
-  address: string;
-  opening_hours: string;
-  cuisine_type: string;
+  description?: string;
+  phone_number: string;
+  email: string;
+  logo?: string;
+  banner_image?: string;
+  delivery_fee: string; // Decimal field as string
+  min_order_value?: string; // Decimal field as string, optional
+  average_delivery_time_minutes?: number;
   is_active: boolean;
-  image?: string;
-  created_at: string;
-  updated_at: string;
+  opening_time: string; // TimeField as string (HH:MM:SS format)
+  closing_time: string; // TimeField as string (HH:MM:SS format)
+  cuisines: Cuisine[]; // List of selected cuisine objects with id and name
+  restaurant_address?: {
+    id: number;
+    street: string;
+    city: string;
+    state: string;
+    zip_code: string;
+    country: string;
+    latitude?: number;
+    longitude?: number;
+  };
+  created_at?: string;
+  updated_at?: string;
 }
 
 // Menu types
@@ -315,12 +339,16 @@ export interface CategoryUpdateData {
 
 export interface RestaurantProfileForm {
   name: string;
-  description: string;
-  phone: string;
-  address: string;
-  opening_hours: string;
-  cuisine_type: string;
+  description?: string;
+  phone_number: string;
+  email: string;
+  delivery_fee: string;
+  min_order_value?: string;
+  average_delivery_time_minutes?: number;
   is_active: boolean;
+  opening_time: string;
+  closing_time: string;
+  cuisines: number[]; // Array of cuisine IDs instead of names
 }
 
 // WebSocket types

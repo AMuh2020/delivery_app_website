@@ -15,8 +15,7 @@ import {
   LogOut,
   Menu,
   X,
-  Store,
-  FolderOpen
+  Store
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +24,21 @@ import RestaurantQueryProvider from '@/components/providers/RestaurantQueryProvi
 
 interface RestaurantLayoutProps {
   children: React.ReactNode;
+}
+
+interface UserData {
+  id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  username: string;
+  phone_number?: string;
+  user_type: string;
+  staff_details?: {
+    restaurant: number;
+    restaurant_name?: string;
+    role?: string;
+  };
 }
 
 /**
@@ -36,15 +50,26 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [userData, setUserData] = useState<UserData | null>(null);
   const router = useRouter();
   const pathname = usePathname();
   const { removeToken } = useFirebaseNotifications();
 
-  // Check authentication on mount
+  // Check authentication on mount and load user data
   useEffect(() => {
     const token = localStorage.getItem('restaurant_auth_token');
-    if (token) {
-      setIsAuthenticated(true);
+    const userDataStr = localStorage.getItem('restaurant_user_data');
+    
+    if (token && userDataStr) {
+      try {
+        const parsedUserData = JSON.parse(userDataStr);
+        setUserData(parsedUserData);
+        setIsAuthenticated(true);
+      } catch (error) {
+        console.error('Error parsing user data:', error);
+        // Redirect to login if user data is corrupted
+        router.push('/restaurant/login');
+      }
     } else {
       // Redirect to login if not authenticated
       router.push('/restaurant/login');
@@ -69,11 +94,6 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
       name: 'Menu',
       href: '/restaurant/menu',
       icon: ClipboardList,
-    },
-    {
-      name: 'Categories',
-      href: '/restaurant/categories',
-      icon: FolderOpen,
     },
     {
       name: 'Analytics',
@@ -155,7 +175,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
             <div className="flex items-center space-x-2">
               {/* Option 1: Use your logo image */}
               <Image 
-                src="/images/logo.png" 
+                src="/images/GbeWa.png" 
                 alt="Gbewa Restaurant" 
                 width={120}
                 height={40}
@@ -222,8 +242,12 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
                 <User className="h-4 w-4 text-white" />
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-900">Restaurant Name</p>
-                <p className="text-xs text-gray-500">Owner</p>
+                <p className="text-sm font-medium text-gray-900">
+                  {userData?.staff_details?.restaurant_name || 'Restaurant Dashboard'}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {userData ? `${userData.first_name} ${userData.last_name}` : 'Loading...'}
+                </p>
               </div>
             </div>
             <Button
@@ -256,7 +280,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
               <div className="flex items-center space-x-2">
                 <Store className="h-5 w-5 text-gray-500" />
                 <h1 className="text-lg font-semibold text-gray-900">
-                  Restaurant Dashboard
+                  {userData?.staff_details?.restaurant_name || 'Restaurant Dashboard'}
                 </h1>
               </div>
 

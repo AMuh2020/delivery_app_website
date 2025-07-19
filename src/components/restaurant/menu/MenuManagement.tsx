@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ListOrdered, FolderOpen, Settings, Tag } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { menuAPI } from "@/lib/api";
-import { MenuItem, MenuCategory } from "@/types/restaurant";
+import { MenuItem } from "@/types/restaurant";
 import MenuItemsTab from "./MenuItemsTab";
 import CategoriesTab from "./CategoriesTab";
 import MenuItemOptionsTab from "./MenuItemOptionsTab";
@@ -15,12 +15,12 @@ export default function MenuManagement() {
   // Tab state
   const [activeTab, setActiveTab] = useState("items");
 
-  // Fetch all menu data
+  // Fetch all menu data using the consolidated endpoint
   const { data: menuData, isLoading, error } = useQuery({
     queryKey: ["menu-data"],
     queryFn: async () => {
       try {
-        const result = await menuAPI.getMenuItems();
+        const result = await menuAPI.getMenuData();
         console.log('Menu API response:', result);
         return result;
       } catch (error) {
@@ -30,15 +30,9 @@ export default function MenuManagement() {
     },
   });
 
-  // Fetch categories separately
-  const { data: categoriesData } = useQuery({
-    queryKey: ["categories"],
-    queryFn: menuAPI.getCategories,
-  });
-
   // Extract data
-  const menuItems = menuData?.items || [];
-  const categories = categoriesData || menuData?.categories || [];
+  const menuItems = useMemo(() => menuData?.items || [], [menuData?.items]);
+  const categories = useMemo(() => menuData?.categories || [], [menuData?.categories]);
   
   // Get unique categories from items if needed
   const allCategories = useMemo(() => {
@@ -56,7 +50,7 @@ export default function MenuManagement() {
     }
     
     return [];
-  }, [menuData, menuItems, categories]);
+  }, [menuItems, categories]);
 
   if (isLoading) {
     return (

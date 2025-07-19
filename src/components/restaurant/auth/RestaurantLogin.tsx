@@ -33,15 +33,33 @@ export default function RestaurantLogin() {
   useEffect(() => {
     const initializeFCM = async () => {
       try {
-        const token = await requestPermissionAndGetToken();
-        setFcmToken(token);
+        // Check current permission state
         setNotificationPermission(Notification.permission);
+        
+        // Only try to get token if permission is already granted
+        if (Notification.permission === 'granted') {
+          const token = await requestPermissionAndGetToken();
+          setFcmToken(token);
+        }
       } catch (error) {
         console.error('Error initializing FCM:', error);
       }
     };
 
     initializeFCM();
+  }, []);
+
+  // Monitor permission changes
+  useEffect(() => {
+    const checkPermissionStatus = () => {
+      setNotificationPermission(Notification.permission);
+    };
+
+    // Check permission status periodically
+    const interval = setInterval(checkPermissionStatus, 1000);
+
+    // Clean up interval on unmount
+    return () => clearInterval(interval);
   }, []);
 
   // Detect device type
@@ -59,15 +77,18 @@ export default function RestaurantLogin() {
     try {
       const token = await requestPermissionAndGetToken();
       setFcmToken(token);
+      // Update permission state after requesting
       setNotificationPermission(Notification.permission);
     } catch (error) {
       console.error('Error requesting notification permission:', error);
+      // Still update permission state even if token generation fails
+      setNotificationPermission(Notification.permission);
     }
   };
 
   // Login mutation
   const loginMutation = useMutation({
-    mutationFn: (credentials: LoginCredentials & { fcm_token?: string; device_info?: any }) => 
+    mutationFn: (credentials: LoginCredentials & { fcm_token?: string; device_info?: object }) => 
       authAPI.login(credentials),
     onSuccess: (data) => {
       console.log('Login successful:', data);

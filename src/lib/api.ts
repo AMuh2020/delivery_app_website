@@ -176,13 +176,23 @@ export const authAPI = {
   },
 };
 
+// Cuisines API calls
+export const cuisinesAPI = {
+  // Get all available cuisines
+  getAll: async () => {
+    const response = await api.get('/cuisines/');
+    return response.data;
+  },
+};
+
 // Restaurant profile API calls
 export const restaurantAPI = {
   // Get restaurant profile
   getProfile: async () => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.get(`/restaurants/${restaurantId}/profile/`);
+    const response = await api.get(`/restaurants/${restaurantId}/`);
+    console.log('Get Profile response:', response.data);
     return response.data;
   },
 
@@ -190,26 +200,55 @@ export const restaurantAPI = {
   updateProfile: async (data: {
     name?: string;
     description?: string;
-    phone?: string;
-    address?: string;
-    opening_hours?: string;
-    cuisine_type?: string;
+    phone_number?: string;
+    email?: string;
+    delivery_fee?: string;
+    min_order_value?: string;
+    average_delivery_time_minutes?: number;
     is_active?: boolean;
+    opening_time?: string;
+    closing_time?: string;
+    cuisines?: number[]; // This will be sent as cuisine_ids to the API
   }) => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.patch(`/restaurants/${restaurantId}/profile/`, data);
+    
+    // Transform cuisines to cuisine_ids for the API
+    const apiData = {
+      ...data,
+      cuisine_ids: data.cuisines, // Map cuisines array to cuisine_ids
+    };
+    
+    // Remove the original cuisines field since we're sending cuisine_ids
+    delete apiData.cuisines;
+    
+    const response = await api.patch(`/restaurants/${restaurantId}/`, apiData);
     return response.data;
   },
 
-  // Upload restaurant image
-  uploadImage: async (file: File) => {
+  // Upload restaurant logo
+  uploadLogo: async (file: File) => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
     const formData = new FormData();
-    formData.append('image', file);
+    formData.append('logo', file);
     
-    const response = await api.post(`/restaurants/${restaurantId}/upload-image/`, formData, {
+    const response = await api.patch(`/restaurants/${restaurantId}/`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  // Upload restaurant banner
+  uploadBanner: async (file: File) => {
+    const restaurantId = getRestaurantId();
+    if (!restaurantId) throw new Error('Restaurant ID not found');
+    const formData = new FormData();
+    formData.append('banner_image', file);
+    
+    const response = await api.patch(`/restaurants/${restaurantId}/`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -220,8 +259,8 @@ export const restaurantAPI = {
 
 // Menu API calls
 export const menuAPI = {
-  // Get menu items
-  getMenuItems: async () => {
+  // Get all menu data (consolidated) - items, categories, options, choices
+  getMenuData: async () => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
     const response = await api.get(`/restaurants/${restaurantId}/menu/`);
@@ -242,7 +281,7 @@ export const menuAPI = {
     
     // If image is a string URL, send as JSON, otherwise use FormData
     if (typeof data.image === 'string' || !data.image) {
-      const response = await api.post(`/restaurants/${restaurantId}/menu/`, {
+      const response = await api.post(`/restaurants/${restaurantId}/menu/items/`, {
         ...data,
         image: typeof data.image === 'string' ? data.image : undefined,
       });
@@ -259,7 +298,7 @@ export const menuAPI = {
         }
       });
 
-      const response = await api.post(`/restaurants/${restaurantId}/menu/`, formData, {
+      const response = await api.post(`/restaurants/${restaurantId}/menu/items/`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -282,7 +321,7 @@ export const menuAPI = {
     
     // If image is a string URL, send as JSON, otherwise use FormData
     if (typeof data.image === 'string' || !data.image) {
-      const response = await api.patch(`/restaurants/${restaurantId}/menu/${id}/`, {
+      const response = await api.put(`/restaurants/${restaurantId}/menu/items/${id}/`, {
         ...data,
         image: typeof data.image === 'string' ? data.image : undefined,
       });
@@ -299,7 +338,7 @@ export const menuAPI = {
         }
       });
 
-      const response = await api.patch(`/restaurants/${restaurantId}/menu/${id}/`, formData, {
+      const response = await api.put(`/restaurants/${restaurantId}/menu/items/${id}/`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -312,11 +351,11 @@ export const menuAPI = {
   deleteMenuItem: async (id: number) => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.delete(`/restaurants/${restaurantId}/menu/${id}/`);
+    const response = await api.delete(`/restaurants/${restaurantId}/menu/items/${id}/`);
     return response.data;
   },
 
-  // Get menu categories
+  // Get menu categories (legacy - consider removing if consolidated in getMenuData)
   getCategories: async () => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
@@ -326,7 +365,7 @@ export const menuAPI = {
     return response.data;
   },
 
-  // Create menu category
+  // Create menu category (legacy - consider removing if consolidated)
   createCategory: async (data: {
     name: string;
     description?: string;
@@ -347,7 +386,7 @@ export const menuAPI = {
     return response.data;
   },
 
-  // Update menu category
+  // Update menu category (legacy - consider removing if consolidated)
   updateCategory: async (id: number, data: {
     name?: string;
     description?: string;
@@ -368,21 +407,13 @@ export const menuAPI = {
     return response.data;
   },
 
-  // Delete menu category
+  // Delete menu category (legacy - consider removing if consolidated)
   deleteCategory: async (id: number) => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
     console.log('Deleting category', id, 'for restaurant:', restaurantId);
     const response = await api.delete(`/restaurants/${restaurantId}/categories/${id}/`);
     console.log('Delete category response:', response.data);
-    return response.data;
-  },
-
-  // Get menu item options
-  getMenuItemOptions: async (menuItemId: number) => {
-    const restaurantId = getRestaurantId();
-    if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.get(`/restaurants/${restaurantId}/menu/${menuItemId}/options/`);
     return response.data;
   },
 
@@ -403,7 +434,7 @@ export const menuAPI = {
       menu_item: menuItemId
     };
     
-    const response = await api.post(`/restaurants/${restaurantId}/menu/${menuItemId}/options/`, optionData);
+    const response = await api.post(`/restaurants/${restaurantId}/menu/items/${menuItemId}/options/`, optionData);
     return response.data;
   },
 
@@ -419,7 +450,7 @@ export const menuAPI = {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
     
-    const response = await api.patch(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/`, data);
+    const response = await api.put(`/restaurants/${restaurantId}/menu/items/${menuItemId}/options/${optionId}/`, data);
     return response.data;
   },
 
@@ -427,15 +458,7 @@ export const menuAPI = {
   deleteMenuItemOption: async (menuItemId: number, optionId: number) => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.delete(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/`);
-    return response.data;
-  },
-
-  // Get option choices
-  getOptionChoices: async (menuItemId: number, optionId: number) => {
-    const restaurantId = getRestaurantId();
-    if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.get(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/`);
+    const response = await api.delete(`/restaurants/${restaurantId}/menu/items/${menuItemId}/options/${optionId}/`);
     return response.data;
   },
 
@@ -447,7 +470,6 @@ export const menuAPI = {
     is_available: boolean;
     display_order?: number;
   }) => {
-    // rename price_modifier to price_impact
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
     
@@ -456,7 +478,7 @@ export const menuAPI = {
       option: optionId
     };
     
-    const response = await api.post(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/`, choiceData);
+    const response = await api.post(`/restaurants/${restaurantId}/menu/items/${menuItemId}/options/${optionId}/choices/`, choiceData);
     return response.data;
   },
 
@@ -471,7 +493,7 @@ export const menuAPI = {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
     
-    const response = await api.patch(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/${choiceId}/`, data);
+    const response = await api.put(`/restaurants/${restaurantId}/menu/items/${menuItemId}/options/${optionId}/choices/${choiceId}/`, data);
     return response.data;
   },
 
@@ -479,7 +501,7 @@ export const menuAPI = {
   deleteOptionChoice: async (menuItemId: number, optionId: number, choiceId: number) => {
     const restaurantId = getRestaurantId();
     if (!restaurantId) throw new Error('Restaurant ID not found');
-    const response = await api.delete(`/restaurants/${restaurantId}/menu/${menuItemId}/options/${optionId}/choices/${choiceId}/`);
+    const response = await api.delete(`/restaurants/${restaurantId}/menu/items/${menuItemId}/options/${optionId}/choices/${choiceId}/`);
     return response.data;
   },
 };
