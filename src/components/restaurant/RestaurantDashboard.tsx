@@ -14,8 +14,7 @@ import {
   XCircle,
   Eye,
   Shield,
-  UserCheck,
-  FolderOpen
+  UserCheck
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,7 +23,7 @@ import NotificationDisplay from '@/components/ui/NotificationDisplay';
 import { analyticsAPI, ordersAPI } from '@/lib/api';
 import { QUERY_KEYS, QUERY_OPTIONS } from '@/components/providers/RestaurantQueryProvider';
 import { Order, OrderStatus, PopularItem } from '@/types/restaurant';
-import { formatCurrency, formatDate, getCurrentUser, canAccessAnalytics, canManageOrders, isManager } from '@/lib/utils';
+import { formatCurrency, formatDate, getCurrentUser, canAccessAnalytics, canManageOrders } from '@/lib/utils';
 
 /**
  * Restaurant Dashboard Component
@@ -121,10 +120,25 @@ export default function RestaurantDashboard() {
         icon: CheckCircle,
         label: 'Delivered'
       },
-      [OrderStatus.CANCELLED]: { 
+      [OrderStatus.CANCELLED_BY_CUSTOMER]: { 
         color: 'bg-red-100 text-red-800', 
         icon: XCircle,
-        label: 'Cancelled'
+        label: 'Cancelled by Customer'
+      },
+      [OrderStatus.CANCELLED_BY_RESTAURANT]: { 
+        color: 'bg-red-100 text-red-800', 
+        icon: XCircle,
+        label: 'Cancelled by Restaurant'
+      },
+      [OrderStatus.CANCELLED_BY_DRIVER]: { 
+        color: 'bg-red-100 text-red-800', 
+        icon: XCircle,
+        label: 'Cancelled by Driver'
+      },
+      [OrderStatus.CANCELLED_BY_SYSTEM]: { 
+        color: 'bg-gray-100 text-gray-800', 
+        icon: XCircle,
+        label: 'Cancelled by System'
       },
     };
 
@@ -358,12 +372,12 @@ export default function RestaurantDashboard() {
                       Manage Menu
                     </Button>
                   </Link>
-                  <Link href="/restaurant/categories">
+                  {/* <Link href="/restaurant/categories">
                     <Button className="w-full justify-start" variant="outline">
                       <FolderOpen className="h-4 w-4 mr-2" />
                       Manage Categories
                     </Button>
-                  </Link>
+                  </Link> */}
                   <Link href="/restaurant/analytics">
                     <Button className="w-full justify-start" variant="outline">
                       <TrendingUp className="h-4 w-4 mr-2" />

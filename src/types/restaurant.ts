@@ -209,15 +209,18 @@ export interface OptionChoice {
 }
 
 export enum OrderStatus {
-  PENDING = 'pending',
-  ACCEPTED = 'accepted',
-  ASSIGNED = 'assigned',
-  PAID = 'paid',
-  PREPARING = 'preparing',
-  READY = 'ready',
-  ON_THE_WAY = 'on_the_way',
-  DELIVERED = 'delivered',
-  CANCELLED = 'cancelled',
+  PENDING = 'PENDING',
+  PAID = 'PAID',
+  ACCEPTED = 'ACCEPTED',
+  ASSIGNED = 'ASSIGNED',
+  PREPARING = 'PREPARING',
+  READY = 'READY',
+  ON_THE_WAY = 'ON_THE_WAY',
+  DELIVERED = 'DELIVERED',
+  CANCELLED_BY_CUSTOMER = 'CANCELLED_BY_CUSTOMER',
+  CANCELLED_BY_RESTAURANT = 'CANCELLED_BY_RESTAURANT',
+  CANCELLED_BY_DRIVER = 'CANCELLED_BY_DRIVER',
+  CANCELLED_BY_SYSTEM = 'CANCELLED_BY_SYSTEM',
 }
 
 export enum PaymentStatus {

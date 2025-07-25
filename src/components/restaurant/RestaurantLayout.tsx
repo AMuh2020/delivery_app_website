@@ -211,6 +211,8 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
           <nav className="mt-8 px-4">
             <ul className="space-y-2">
               {navigationItems.map((item) => (
+                // Render each navigation item, dont show anayltics
+                // if the user is not a restaurant manager
                 <li key={item.name}>
                   <Link
                     href={item.href}

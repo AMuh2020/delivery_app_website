@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, Clock, CheckCircle, XCircle, Filter, Search, Calendar, MoreHorizontal } from "lucide-react";
+import { Eye, Filter, Search, Calendar, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,11 +23,11 @@ import { ordersAPI } from "@/lib/api";
 import { Order, OrderStatus } from "@/types/restaurant";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { 
-  getOrderStatusBadge, 
   getNextOrderStatuses, 
-  canRestaurantModifyOrderStatus, 
   getStatusActionLabel,
-  getOrderStatusMessage 
+  getOrderStatusMessage,
+  canRestaurantModifyOrderStatus,
+  OrderStatusBadge
 } from "@/lib/order-status-utils";
 
 export default function OrderManagement() {
@@ -58,7 +58,7 @@ export default function OrderManagement() {
   };
 
   // Helper function to calculate total price impact of selected options
-  const calculateOptionsPriceImpact = (selectedOptions: any[]) => {
+  const calculateOptionsPriceImpact = (selectedOptions: Array<{ price_impact?: string }>) => {
     if (!selectedOptions || selectedOptions.length === 0) return 0;
     
     return selectedOptions.reduce((total, option) => {
@@ -100,9 +100,6 @@ export default function OrderManagement() {
     },
   });
 
-  // Status badge styling
-  const getStatusBadge = getOrderStatusBadge;
-
   const handleStatusUpdate = (orderId: number, newStatus: OrderStatus) => {
     updateOrderMutation.mutate({ id: orderId, status: newStatus });
   };
@@ -117,26 +114,6 @@ export default function OrderManagement() {
 
   // Check if restaurant can modify order status
   const canModifyOrderStatus = canRestaurantModifyOrderStatus;
-
-  const getStatusIcon = (status: OrderStatus) => {
-    switch (status) {
-      case "pending":
-        return <Clock className="h-4 w-4" />;
-      case "accepted":
-      case "assigned":
-      case "paid":
-      case "preparing":
-        return <Clock className="h-4 w-4" />;
-      case "ready":
-      case "on_the_way":
-      case "delivered":
-        return <CheckCircle className="h-4 w-4" />;
-      case "cancelled":
-        return <XCircle className="h-4 w-4" />;
-      default:
-        return <Clock className="h-4 w-4" />;
-    }
-  };
 
   if (isLoading) {
     return (
@@ -185,15 +162,18 @@ export default function OrderManagement() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="accepted">Restaurant Accepted</SelectItem>
-            <SelectItem value="assigned">Assigned to Driver</SelectItem>
+            <SelectItem value="pending">Pending Payment</SelectItem>
             <SelectItem value="paid">Payment Confirmed</SelectItem>
+            <SelectItem value="accepted">Restaurant Accepted</SelectItem>
+            <SelectItem value="assigned">Driver Assigned</SelectItem>
             <SelectItem value="preparing">Preparing</SelectItem>
             <SelectItem value="ready">Ready for Pickup</SelectItem>
             <SelectItem value="on_the_way">On the Way</SelectItem>
             <SelectItem value="delivered">Delivered</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
+            <SelectItem value="cancelled_by_customer">Cancelled by Customer</SelectItem>
+            <SelectItem value="cancelled_by_restaurant">Cancelled by Restaurant</SelectItem>
+            <SelectItem value="cancelled_by_driver">Cancelled by Driver</SelectItem>
+            <SelectItem value="cancelled_by_system">Cancelled by System</SelectItem>
           </SelectContent>
         </Select>
         <div className="relative">
@@ -254,7 +234,7 @@ export default function OrderManagement() {
                   <TableCell>
                     <div className="flex items-center space-x-2">
                       {/* Status badge */}
-                      {getStatusBadge(order.status)}
+                      <OrderStatusBadge status={order.status} />
                       
                       {/* Quick action buttons for modifiable statuses */}
                       {canModifyOrderStatus(order.status) && (
@@ -262,12 +242,12 @@ export default function OrderManagement() {
                           {getNextStatuses(order.status).map((status) => (
                             <Button
                               key={status}
-                              variant={status === OrderStatus.CANCELLED ? "destructive" : "outline"}
+                              variant={status.startsWith('cancelled_') ? "destructive" : "outline"}
                               size="sm"
                               onClick={() => handleStatusUpdate(order.id, status)}
                               className="h-7 px-2 text-xs"
                             >
-                              {getStatusActionLabel(status)}
+                              {getStatusActionLabel(order.status, status)}
                             </Button>
                           ))}
                         </div>
@@ -290,9 +270,9 @@ export default function OrderManagement() {
                                 <DropdownMenuItem
                                   key={status}
                                   onClick={() => handleStatusUpdate(order.id, status)}
-                                  className={status === OrderStatus.CANCELLED ? 'text-red-600' : ''}
+                                  className={status.startsWith('cancelled_') ? 'text-red-600' : ''}
                                 >
-                                  {getStatusActionLabel(status)}
+                                  {getStatusActionLabel(order.status, status)}
                                 </DropdownMenuItem>
                               ))}
                               <DropdownMenuSeparator />
@@ -332,7 +312,7 @@ export default function OrderManagement() {
                   <p><span className="font-medium">Order ID:</span> #{selectedOrder.id.toString().padStart(4, "0")}</p>
                   <div className="flex items-center space-x-2">
                     <span className="font-medium">Status:</span> 
-                    {getStatusBadge(selectedOrder.status)}
+                    <OrderStatusBadge status={selectedOrder.status} />
                     {canModifyOrderStatus(selectedOrder.status) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -348,9 +328,9 @@ export default function OrderManagement() {
                                 handleStatusUpdate(selectedOrder.id, status);
                                 setIsDetailDialogOpen(false);
                               }}
-                              className={status === OrderStatus.CANCELLED ? 'text-red-600' : ''}
+                              className={status.startsWith('cancelled_') ? 'text-red-600' : ''}
                             >
-                              {getStatusActionLabel(status)}
+                              {getStatusActionLabel(selectedOrder.status, status)}
                             </DropdownMenuItem>
                           ))}
                         </DropdownMenuContent>
