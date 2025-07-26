@@ -19,9 +19,9 @@ export default function RestaurantRegisterPage() {
               To register your restaurant with Gbewa, please contact our team:
             </p>
             <ul className="space-y-2 text-sm text-gray-600">
-              <li>📧 Email: partner@gbewa.com</li>
+              <li>📧 Email: support@amalgbewa.com</li>
               <li>📱 Phone: +234 XXX XXX XXXX</li>
-              <li>🌐 Website: www.gbewa.com</li>
+              <li>🌐 Website: www.amalgbewa.com</li>
             </ul>
             
             <div className="mt-6 pt-4 border-t">
