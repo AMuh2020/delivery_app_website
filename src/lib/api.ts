@@ -3,7 +3,7 @@ import axios from 'axios';
 
 // Base API configuration
 // const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.amalgbewa.com/api'; 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://amalgbewa.com/api'; 
 console.log('API Base URL:', API_BASE_URL);
 // Create axios instance with default config
 const api = axios.create({
@@ -146,7 +146,7 @@ export const authAPI = {
         timestamp: new Date().toISOString(),
       } : undefined,
     };
-    const response = await api.post('/users/sign_in/', data);
+    const response = await api.post('/users/sign-in/', data);
     console.log('Login response:', response.data);
     return response.data;
   },
