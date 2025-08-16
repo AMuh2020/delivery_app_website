@@ -162,7 +162,8 @@ export default function OrderManagement() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="pending">Pending Payment</SelectItem>
+            <SelectItem value="pending_restaurant_confirmation">Awaiting Confirmation</SelectItem>
+            <SelectItem value="pending_payment">Pending Payment</SelectItem>
             <SelectItem value="paid">Payment Confirmed</SelectItem>
             <SelectItem value="accepted">Restaurant Accepted</SelectItem>
             <SelectItem value="assigned">Driver Assigned</SelectItem>

@@ -6,6 +6,7 @@ import { OrderStatus } from "@/types/restaurant";
  */
 export const canRestaurantModifyOrderStatus = (status: OrderStatus): boolean => {
   return [
+    OrderStatus.PENDING_RESTAURANT_CONFIRMATION,
     OrderStatus.PAID,
     OrderStatus.ACCEPTED,
     OrderStatus.ASSIGNED,
@@ -21,7 +22,9 @@ export const statusConfig: Record<OrderStatus, {
   color: string, 
   label: string 
 }> = {
-  [OrderStatus.PENDING]: { variant: "outline", color: "text-yellow-600 border-yellow-300", label: "Pending Payment" },
+  [OrderStatus.ORDER_CREATED]: { variant: "outline", color: "text-gray-600 border-gray-300", label: "Order Created" },
+  [OrderStatus.PENDING_RESTAURANT_CONFIRMATION]: { variant: "outline", color: "text-yellow-600 border-yellow-300", label: "Awaiting Restaurant Confirmation" },
+  [OrderStatus.PENDING_PAYMENT]: { variant: "outline", color: "text-blue-600 border-blue-300", label: "Pending Payment" },
   [OrderStatus.PAID]: { variant: "default", color: "text-green-700 bg-green-100", label: "Payment Confirmed" },
   [OrderStatus.ACCEPTED]: { variant: "outline", color: "text-blue-600 border-blue-300", label: "Restaurant Accepted" },
   [OrderStatus.ASSIGNED]: { variant: "outline", color: "text-indigo-600 border-indigo-300", label: "Driver Assigned" },
@@ -36,18 +39,21 @@ export const statusConfig: Record<OrderStatus, {
 };
 
 /**
- * Returns available status transitions for restaurant (only up to READY)
+ * Returns available status transitions for restaurant
  */
 export const getNextOrderStatuses = (currentStatus: OrderStatus): OrderStatus[] => {
   switch (currentStatus) {
-    case OrderStatus.PAID:
+    case OrderStatus.PENDING_RESTAURANT_CONFIRMATION:
       return [OrderStatus.ACCEPTED, OrderStatus.CANCELLED_BY_RESTAURANT];
     case OrderStatus.ACCEPTED:
+    case OrderStatus.PAID:
+      return [OrderStatus.PREPARING, OrderStatus.CANCELLED_BY_RESTAURANT];
     case OrderStatus.ASSIGNED:
       return [OrderStatus.PREPARING, OrderStatus.CANCELLED_BY_RESTAURANT];
     case OrderStatus.PREPARING:
       return [OrderStatus.READY, OrderStatus.CANCELLED_BY_RESTAURANT];
-    case OrderStatus.PENDING:
+    case OrderStatus.ORDER_CREATED:
+    case OrderStatus.PENDING_PAYMENT:
     case OrderStatus.READY:
     case OrderStatus.ON_THE_WAY:
     case OrderStatus.DELIVERED:
@@ -80,6 +86,8 @@ export const getOrderStatusBadgeVariant = (status: OrderStatus) => {
  */
 export const getStatusActionLabel = (fromStatus: OrderStatus, toStatus: OrderStatus): string => {
   switch (toStatus) {
+    // case OrderStatus.PENDING_PAYMENT:
+    //   return "Accept Order";
     case OrderStatus.ACCEPTED:
       return "Accept Order";
     case OrderStatus.PREPARING:
@@ -117,12 +125,16 @@ export const isOrderCompleted = (status: OrderStatus): boolean => {
  */
 export const getOrderStatusMessage = (status: OrderStatus): string => {
   switch (status) {
-    case OrderStatus.PENDING:
-      return "Waiting for customer payment";
-    case OrderStatus.PAID:
-      return "Payment received, waiting for restaurant acceptance";
+    case OrderStatus.ORDER_CREATED:
+      return "Order has been created and is being processed";
+    case OrderStatus.PENDING_RESTAURANT_CONFIRMATION:
+      return "Waiting for restaurant to confirm the order";
     case OrderStatus.ACCEPTED:
       return "Order accepted by restaurant";
+    case OrderStatus.PENDING_PAYMENT:
+      return "Order confirmed, waiting for customer payment";
+    case OrderStatus.PAID:
+      return "Payment received, restaurant can start preparing the order";
     case OrderStatus.ASSIGNED:
       return "Driver assigned to order";
     case OrderStatus.PREPARING:

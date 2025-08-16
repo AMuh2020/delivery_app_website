@@ -1,8 +1,5 @@
-// Give the service worker access to Firebase Messaging.
-// Note that you can only use Firebase Messaging here. Other Firebase libraries
-// are not available in the service worker.
-importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js');
+import { initializeApp } from "firebase/app";
+import { getMessaging } from "firebase/messaging/sw";
 
 // Initialize the Firebase app in the service worker by passing the generated config
 const firebaseConfig = {
@@ -15,13 +12,18 @@ const firebaseConfig = {
   measurementId: "G-2QVG1W49CZ",
 };
 
-firebase.initializeApp(firebaseConfig);
+const firebaseApp = initializeApp(firebaseConfig);
 
-// Retrieve firebase messaging
-const messaging = firebase.messaging();
+// Retrieve an instance of Firebase Messaging so that it can handle background
+// messages.
+const messaging = getMessaging(firebaseApp);
+
+onmessage(messaging, (payload) => {
+  console.log('[firebase-messaging-sw.js] Received foreground message ', payload);
+});
 
 // Handle background messages
-messaging.onBackgroundMessage(function(payload) {
+onBackgroundMessage(function(payload) {
   console.log('[firebase-messaging-sw.js] Received background message ', payload);
   
   // Customize notification here

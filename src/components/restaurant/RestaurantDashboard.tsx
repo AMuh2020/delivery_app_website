@@ -80,10 +80,25 @@ export default function RestaurantDashboard() {
   // while OrderManagement uses outline badges from shared helper
   const getOrderStatusDisplay = (status: OrderStatus) => {
     const statusConfig = {
-      [OrderStatus.PENDING]: { 
-        color: 'bg-yellow-100 text-yellow-800', 
+      [OrderStatus.ORDER_CREATED]: { 
+        color: 'bg-gray-100 text-gray-800', 
         icon: Clock,
-        label: 'Pending'
+        label: 'Order Created'
+      },
+      [OrderStatus.PENDING_RESTAURANT_CONFIRMATION]: { 
+        color: 'bg-yellow-100 text-yellow-800', 
+        icon: AlertCircle,
+        label: 'Awaiting Confirmation'
+      },
+      [OrderStatus.PENDING_PAYMENT]: { 
+        color: 'bg-blue-100 text-blue-800', 
+        icon: Clock,
+        label: 'Pending Payment'
+      },
+      [OrderStatus.PAID]: { 
+        color: 'bg-green-100 text-green-800', 
+        icon: CheckCircle,
+        label: 'Payment Confirmed'
       },
       [OrderStatus.ACCEPTED]: { 
         color: 'bg-blue-100 text-blue-800', 
@@ -94,11 +109,6 @@ export default function RestaurantDashboard() {
         color: 'bg-indigo-100 text-indigo-800', 
         icon: Users,
         label: 'Assigned to Driver'
-      },
-      [OrderStatus.PAID]: { 
-        color: 'bg-green-100 text-green-800', 
-        icon: CheckCircle,
-        label: 'Payment Confirmed'
       },
       [OrderStatus.PREPARING]: { 
         color: 'bg-purple-100 text-purple-800', 
@@ -142,7 +152,7 @@ export default function RestaurantDashboard() {
       },
     };
 
-    return statusConfig[status] || statusConfig[OrderStatus.PENDING];
+    return statusConfig[status] || statusConfig[OrderStatus.ORDER_CREATED];
   };
 
   // Stats cards data

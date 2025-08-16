@@ -15,15 +15,14 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 
-// Initialize Firebase Cloud Messaging and get a reference to the service
+// // Initialize Firebase Cloud Messaging and get a reference to the service
 let messaging: Messaging | null = null;
 
 if (typeof window !== "undefined") {
     try {
-        messaging = getMessaging(app);
+      messaging = getMessaging(app);
     } catch (error) {
         console.error("Error initializing Firebase Messaging:", error);
-        messaging = null;
     }
 }
 
