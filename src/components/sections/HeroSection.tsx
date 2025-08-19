@@ -1,6 +1,5 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Smartphone, Star, Clock, MapPin } from "lucide-react";
 import Image from "next/image";
@@ -100,64 +99,86 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column - Phone mockup showing app interface */}
+          {/* Right Column - Phone mockup showing app screenshots */}
           <div className="relative">
             {/* Phone container with gradient border */}
-            <div className="relative mx-auto w-80 h-96 bg-gradient-to-br from-primary to-accent rounded-3xl p-1 shadow-2xl">
+            <div className="relative mx-auto w-80 h-[600px] bg-gradient-to-br from-primary to-accent rounded-3xl p-1 shadow-2xl">
               {/* Phone screen content */}
-              <div className="w-full h-full bg-white rounded-3xl overflow-hidden">
-                <div className="p-6 space-y-4">
-                  {/* App header */}
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold text-gray-800">Gbewa</h3>
-                    {/* Live status indicator */}
-                    <Badge className="bg-accent text-white">Live</Badge>
-                  </div>
+              <div className="w-full h-full bg-black rounded-3xl overflow-hidden relative">
+                {/* 
+                  App Screenshot Container
+                  Place your app screenshots in: public/images/screenshots/
+                  Recommended: Use iPhone mockup screenshots (1170x2532px or similar aspect ratio)
+                  Multiple screenshots will cycle through automatically
+                */}
+                <div className="w-full h-full relative">
+                  {/* Screenshot 1 - Replace with your actual app screenshot */}
+                  <Image
+                    src="/images/screenshots/app-home-screen.png" // Replace with your home screen screenshot
+                    alt="Gbewa App Home Screen"
+                    fill
+                    className="object-cover object-center rounded-3xl"
+                    style={{ objectPosition: 'center top' }}
+                    priority
+                  />
                   
-                  {/* Sample order card 1 - Delivered order */}
-                  <Card className="p-4 space-y-3">
-                    <div className="flex items-center gap-3">
-                      {/* Restaurant icon */}
-                      <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                        <Smartphone className="w-6 h-6 text-primary" />
-                      </div>
-                      {/* Order details */}
-                      <div>
-                        <h4 className="font-semibold text-gray-800">Pizza Palace</h4>
-                        <p className="text-sm text-gray-600">Margherita Pizza</p>
-                      </div>
+                  {/* Optional: Overlay with app branding (remove if not needed) */}
+                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
+                    <div className="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1">
+                      <span className="text-sm font-semibold text-gray-800">Gbewa</span>
                     </div>
-                    {/* Price and status */}
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-primary">$12.99</span>
-                      <Badge variant="secondary" className="bg-green-100 text-green-700">
-                        Delivered
-                      </Badge>
-                    </div>
-                  </Card>
-
-                  {/* Sample order card 2 - In progress order */}
-                  <Card className="p-4 space-y-3">
-                    <div className="flex items-center gap-3">
-                      {/* Restaurant icon with accent color */}
-                      <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center">
-                        <Smartphone className="w-6 h-6 text-accent" />
-                      </div>
-                      {/* Order details */}
-                      <div>
-                        <h4 className="font-semibold text-gray-800">Burger House</h4>
-                        <p className="text-sm text-gray-600">Classic Burger</p>
-                      </div>
-                    </div>
-                    {/* Price and status */}
-                    <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold text-primary">$8.99</span>
-                      <Badge className="bg-primary text-white">
-                        En Route
-                      </Badge>
-                    </div>
-                  </Card>
+                    <Badge className="bg-accent text-white shadow-lg">Live</Badge>
+                  </div>
                 </div>
+
+                {/* 
+                  Alternative: Multiple screenshots carousel (uncomment to use)
+                  This creates a sliding effect between multiple screenshots
+                */}
+                {/*
+                <div className="w-full h-full relative overflow-hidden">
+                  <div className="flex transition-transform duration-3000 ease-in-out animate-slide">
+                    <div className="w-full h-full flex-shrink-0 relative">
+                      <Image
+                        src="/images/screenshots/app-home-screen.png"
+                        alt="Home Screen"
+                        fill
+                        className="object-cover object-center"
+                      />
+                    </div>
+                    <div className="w-full h-full flex-shrink-0 relative">
+                      <Image
+                        src="/images/screenshots/app-menu-screen.png"
+                        alt="Menu Screen"
+                        fill
+                        className="object-cover object-center"
+                      />
+                    </div>
+                    <div className="w-full h-full flex-shrink-0 relative">
+                      <Image
+                        src="/images/screenshots/app-order-screen.png"
+                        alt="Order Screen"
+                        fill
+                        className="object-cover object-center"
+                      />
+                    </div>
+                  </div>
+                </div>
+                */}
+
+                {/* 
+                  Fallback: If no screenshots available, show placeholder
+                  Remove this section once you add your screenshots
+                */}
+                {/* <div className="absolute inset-0 bg-gradient-to-b from-primary/20 to-accent/20 flex items-center justify-center">
+                  <div className="text-center text-white p-6">
+                    <Smartphone className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-sm opacity-75">
+                      Add your app screenshots to<br />
+                      <code className="text-xs">/public/images/screenshots/</code>
+                    </p>
+                  </div>
+                </div> */}
               </div>
             </div>
           </div>
