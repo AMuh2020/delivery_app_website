@@ -67,7 +67,7 @@ export default function HeroSection() {
                 width={160}
                 height={56}
                 className=" h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => window.open('https://apps.apple.com/app/id1234567890', '_blank')}
+                onClick={() => window.open('/coming-soon', '_blank')}
               />
               
               {/* 
