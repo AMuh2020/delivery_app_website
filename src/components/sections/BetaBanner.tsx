@@ -20,7 +20,7 @@ export default function BetaBanner() {
             className="border-accent text-accent hover:bg-accent hover:text-white whitespace-nowrap"
             asChild
           >
-            <a href="#beta">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfoh7G7OA39q0XCjQhR-U85aT5N_ilINIXZwXW0g-soPOiyHw/viewform" target="_blank" rel="noopener noreferrer">
               <TestTube className="w-4 h-4 mr-1" />
               Join Beta
             </a>

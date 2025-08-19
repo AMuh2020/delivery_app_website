@@ -81,7 +81,7 @@ export default function HeroSection() {
                 width={173}
                 height={56}
                 className=" object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => window.open('https://play.google.com/store/apps/details?id=com.example.gbewa', '_blank')}
+                onClick={() => window.open('https://docs.google.com/forms/d/e/1FAIpQLSfoh7G7OA39q0XCjQhR-U85aT5N_ilINIXZwXW0g-soPOiyHw/viewform', '_blank')}
               />
             </div>
 
