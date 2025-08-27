@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useState } from 'react';
+import { useAutoReload } from '@/hooks/useAutoReload';
 
 // Create a client with default options
 const createQueryClient = () => {
@@ -45,6 +46,17 @@ export default function RestaurantQueryProvider({
 }: RestaurantQueryProviderProps) {
   // Create query client instance - ensures client is created only once
   const [queryClient] = useState(() => createQueryClient());
+
+  // Auto-reload page after 10 seconds of inactivity (fallback for FCM)
+  useAutoReload({
+    timeout: 10000, // 10 seconds
+    enabled: true,
+    onBeforeReload: () => {
+      console.log('Auto-reloading restaurant dashboard...');
+      // Optional: Clear query cache before reload
+      queryClient.clear();
+    }
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
