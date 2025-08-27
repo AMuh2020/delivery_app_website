@@ -81,6 +81,11 @@ export default function OrderManagement() {
   // Filter and sort orders
   const filteredOrders = orders
     .filter((order: Order) => {
+      // Filter out orders still in ORDER_CREATED state
+      if (order.status === OrderStatus.ORDER_CREATED) {
+        return false;
+      }
+      
       // Only search by order ID
       return order.id.toString().includes(searchQuery);
     })
