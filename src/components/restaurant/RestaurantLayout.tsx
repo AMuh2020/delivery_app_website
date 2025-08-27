@@ -95,16 +95,16 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
       href: '/restaurant/menu',
       icon: ClipboardList,
     },
-    {
-      name: 'Analytics',
-      href: '/restaurant/analytics',
-      icon: BarChart3,
-    },
-    {
-      name: 'Settings',
-      href: '/restaurant/settings',
-      icon: Settings,
-    },
+    // {
+    //   name: 'Analytics',
+    //   href: '/restaurant/analytics',
+    //   icon: BarChart3,
+    // },
+    // {
+    //   name: 'Settings',
+    //   href: '/restaurant/settings',
+    //   icon: Settings,
+    // },
   ];
 
   // Function to check if navigation item is active
