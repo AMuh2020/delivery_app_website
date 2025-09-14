@@ -560,6 +560,7 @@ export const ordersAPI = {
   },
 };
 
+// TODO: setup analytics apis
 // Analytics API calls
 export const analyticsAPI = {
   // Get dashboard analytics

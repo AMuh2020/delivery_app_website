@@ -124,7 +124,7 @@ export default function AboutSection() {
                     width={160}
                     height={56}
                     className=" h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                    onClick={() => window.open('https://apps.apple.com/app/id1234567890', '_blank')}
+                    onClick={() => window.open('/coming-soon', '_blank')}
                   />
                   
                   {/* Google Play Badge Placeholder */}
@@ -134,7 +134,7 @@ export default function AboutSection() {
                     width={173}
                     height={56}
                     className="h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                    onClick={() => window.open('https://play.google.com/store/apps/details?id=com.example.gbewa', '_blank')}
+                    onClick={() => window.open('/coming-soon', '_blank')}
                   />
                 </div>
 

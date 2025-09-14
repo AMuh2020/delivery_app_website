@@ -268,11 +268,11 @@ export default function PrivacyPolicyContent() {
                     <Mail className="w-5 h-5 text-primary" />
                     <div>
                       <p className="font-semibold">Email</p>
-                      <p className="text-muted-foreground">privacy@gbewa.com</p>
+                      <p className="text-muted-foreground">support@amalgbewa.com</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  {/* <div className="flex items-center gap-3">
                     <Phone className="w-5 h-5 text-primary" />
                     <div>
                       <p className="font-semibold">Phone</p>
@@ -291,7 +291,7 @@ export default function PrivacyPolicyContent() {
                         United States
                       </p>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
 
                 <div className="pt-4 border-t">

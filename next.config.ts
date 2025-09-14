@@ -15,12 +15,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/media/**',
       },
-      // {
-      //   protocol: 'http',
-      //   hostname: '192.168.68.57',
-      //   port: '8000',
-      //   pathname: '/media/**',
-      // },
+      {
+        protocol: 'http',
+        hostname: '192.168.169.110',
+        port: '8000',
+        pathname: '/media/**',
+      },
     ],
   },
 };
