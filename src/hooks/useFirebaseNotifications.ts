@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { usePathname } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { requestPermissionAndGetToken, onMessageListener } from "@/lib/firebase";
 import { notificationsAPI } from "@/lib/api";
 
@@ -29,16 +28,23 @@ interface UseFirebaseNotificationsReturn {
   isSupported: boolean;
   shouldShowPermissionPrompt: boolean;
   serviceWorkerReady: boolean;
+  isOnOrdersPage: boolean;
 }
 
-export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
+interface UseFirebaseNotificationsOptions {
+  onOrdersRefresh?: () => void;
+}
+
+export const useFirebaseNotifications = (
+  options: UseFirebaseNotificationsOptions = {}
+): UseFirebaseNotificationsReturn => {
   const [token, setToken] = useState<string | null>(null);
   const [notification, setNotification] = useState<NotificationPayload | null>(null);
   const [isSupported, setIsSupported] = useState(false);
   const [serviceWorkerReady, setServiceWorkerReady] = useState(false);
   
   const pathname = usePathname();
-  const queryClient = useQueryClient();
+  const { onOrdersRefresh } = options;
 
   // Check if FCM is supported and load existing token
   useEffect(() => {
@@ -111,42 +117,44 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
   useEffect(() => {
     if (!isSupported) return;
 
-    // Set up the message listener
-    const setupMessageListener = async () => {
-      try {
-        const payload = await onMessageListener() as NotificationPayload;
-        console.log("Received foreground message:", payload);
-        setNotification(payload);
-        
-        // Check if we're on the orders page
-        const isOnOrdersPage = pathname === '/restaurant/orders';
-        
-        if (isOnOrdersPage) {
-          // If on orders page, refresh orders data instead of showing notification
-          console.log("On orders page - refreshing orders data");
-          queryClient.invalidateQueries({ queryKey: ["orders"] });
-          queryClient.invalidateQueries({ queryKey: ["restaurant-orders"] });
-        } else {
-          // Show browser notification if permission is granted and not on orders page
-          if (Notification.permission === "granted") {
-            new Notification(
-              payload.notification?.title || "New Order Update",
-              {
-                body: payload.notification?.body || "You have a new order update",
-                icon: payload.notification?.icon || "/icon-192x192.png",
-                tag: "order-notification",
-                data: payload.data
-              }
-            );
+    console.log("Setting up FCM message listener");
+    
+    // Set up the message listener with callback
+    const unsubscribe = onMessageListener((payload: NotificationPayload) => {
+      console.log("Received foreground message:", payload);
+      setNotification(payload);
+      
+      // Check if we're on the orders page
+      const isOnOrdersPage = pathname === '/restaurant/orders';
+      
+      if (isOnOrdersPage) {
+        // If on orders page, refresh orders data
+        console.log("On orders page - refreshing orders data");
+        onOrdersRefresh?.();
+      }
+      
+      // Always show browser notification for all pages
+      if (Notification.permission === "granted") {
+        new Notification(
+          payload.notification?.title || "New Order Update",
+          {
+            body: payload.notification?.body || "You have a new order update",
+            icon: payload.notification?.icon || "/images/GbeWa.png",
+            tag: "order-notification",
+            data: payload.data
           }
-        }
-      } catch (err) {
-        console.log("Failed to receive foreground message:", err);
+        );
+      }
+    });
+
+    // Cleanup function
+    return () => {
+      console.log("Cleaning up FCM message listener");
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
       }
     };
-
-    setupMessageListener();
-  }, [isSupported, pathname, queryClient]);
+  }, [isSupported, pathname, onOrdersRefresh]);
 
   // Register service worker and track readiness
   useEffect(() => {
@@ -177,6 +185,9 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     Notification.permission !== "granted" && 
     Notification.permission !== "denied";
 
+  // Check if we're currently on the orders page
+  const isOnOrdersPage = pathname === '/restaurant/orders';
+
   // Remove FCM token from backend (useful for logout)
   const removeToken = useCallback(async () => {
     if (!token) {
@@ -204,5 +215,6 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     isSupported,
     shouldShowPermissionPrompt,
     serviceWorkerReady,
+    isOnOrdersPage,
   };
 };

@@ -18,7 +18,6 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
-import NotificationDisplay from "@/components/ui/NotificationDisplay";
 import { ordersAPI } from "@/lib/api";
 import { Order, OrderStatus } from "@/types/restaurant";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -38,24 +37,6 @@ export default function OrderManagement() {
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
 
   const queryClient = useQueryClient();
-
-  // Handle new order notifications
-  const handleNewOrder = (orderId: string) => {
-    // Refresh orders query to show new order
-    queryClient.invalidateQueries({ queryKey: ["orders"] });
-    
-    // Optionally show a toast or update UI to highlight new order
-    console.log("New order received:", orderId);
-  };
-
-  // Handle order status update notifications
-  const handleOrderStatusUpdate = (orderId: string, status: string) => {
-    // Refresh orders query to show updated status
-    queryClient.invalidateQueries({ queryKey: ["orders"] });
-    
-    // Optionally show a toast or update UI to highlight updated order
-    console.log("Order status updated:", orderId, status);
-  };
 
   // Helper function to calculate total price impact of selected options
   const calculateOptionsPriceImpact = (selectedOptions: Array<{ price_impact?: string }>) => {
@@ -130,12 +111,6 @@ export default function OrderManagement() {
 
   return (
     <div className="space-y-6">
-      {/* Notifications */}
-      <NotificationDisplay 
-        onNewOrder={handleNewOrder}
-        onOrderStatusUpdate={handleOrderStatusUpdate}
-      />
-
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>

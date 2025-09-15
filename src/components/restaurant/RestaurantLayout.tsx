@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useFirebaseNotifications } from '@/hooks/useFirebaseNotifications';
 import RestaurantQueryProvider from '@/components/providers/RestaurantQueryProvider';
 
 interface RestaurantLayoutProps {
@@ -53,7 +52,8 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
   const [userData, setUserData] = useState<UserData | null>(null);
   const router = useRouter();
   const pathname = usePathname();
-  const { removeToken } = useFirebaseNotifications();
+  // TODO: Move removeToken to a context or handle differently to avoid multiple hook instances
+  // const { removeToken } = useFirebaseNotifications();
 
   // Check authentication on mount and load user data
   useEffect(() => {
@@ -79,11 +79,11 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
 
   // Navigation items for sidebar
   const navigationItems = [
-    {
-      name: 'Dashboard',
-      href: '/restaurant',
-      icon: LayoutDashboard,
-    },
+    // {
+    //   name: 'Dashboard',
+    //   href: '/restaurant',
+    //   icon: LayoutDashboard,
+    // },
     {
       name: 'Orders',
       href: '/restaurant/orders',
@@ -120,8 +120,8 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
   // Handle logout
   const handleLogout = async () => {
     try {
-      // Remove FCM token from backend
-      await removeToken();
+      // TODO: Remove FCM token from backend (implement in context)
+      // await removeToken();
     } catch (error) {
       console.error('Error removing FCM token during logout:', error);
     }
@@ -129,6 +129,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
     // Clear local storage
     localStorage.removeItem('restaurant_auth_token');
     localStorage.removeItem('restaurant_user_data');
+    localStorage.removeItem('fcm_token'); // Clear FCM token manually for now
     
     // Update state and redirect
     setIsAuthenticated(false);
@@ -321,7 +322,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
             onClick={toggleSidebar}
           />
         )}
-      </div>
+        </div>
     </RestaurantQueryProvider>
   );
 }

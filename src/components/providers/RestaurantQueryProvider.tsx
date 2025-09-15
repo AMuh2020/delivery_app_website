@@ -5,6 +5,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useState, useEffect } from 'react';
 import { useAutoReload } from '@/hooks/useAutoReload';
 import { useFirebaseNotifications } from '@/hooks/useFirebaseNotifications';
+import NotificationToast from '@/components/ui/NotificationToast';
 
 // Create a client with default options
 const createQueryClient = () => {
@@ -49,11 +50,24 @@ export default function RestaurantQueryProvider({
   const [queryClient] = useState(() => createQueryClient());
 
   // Get FCM status for smart auto-reload
-  const { token: fcmToken, isSupported, serviceWorkerReady } = useFirebaseNotifications();
+  const { 
+    token: fcmToken, 
+    isSupported, 
+    serviceWorkerReady,
+    notification,
+    clearNotification,
+    isOnOrdersPage
+  } = useFirebaseNotifications({
+    onOrdersRefresh: () => {
+      console.log('🔄 FCM triggered orders refresh from MAIN RestaurantQueryProvider');
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      queryClient.invalidateQueries({ queryKey: ["restaurant-orders"] });
+      console.log('✅ Orders queries invalidated from MAIN provider');
+    }
+  });
 
   // Auto-reload page after 10 seconds of inactivity (only when FCM isn't working)
   const { shouldAutoReload, isFCMWorking } = useAutoReload({
-    timeout: 10000, // 10 seconds
     enabled: true,
     fcmToken,
     fcmSupported: isSupported,
@@ -79,6 +93,14 @@ export default function RestaurantQueryProvider({
   return (
     <QueryClientProvider client={queryClient}>
       {children}
+      
+      {/* Notification Toast */}
+      <NotificationToast
+        notification={notification}
+        isOnOrdersPage={isOnOrdersPage}
+        onClear={clearNotification}
+      />
+      
       {/* Show React Query DevTools in development */}
       {process.env.NODE_ENV === 'development' && (
         <ReactQueryDevtools initialIsOpen={false} />

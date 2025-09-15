@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getMessaging, getToken, onMessage, Messaging } from "firebase/messaging";
+import { getMessaging, getToken, onMessage, Messaging, MessagePayload } from "firebase/messaging";
 
 // Firebase configuration - you'll need to get these from your Firebase Console
 const firebaseConfig = {
@@ -68,17 +68,19 @@ export const requestPermissionAndGetToken = async (): Promise<string | null> => 
 };
 
 // Listen for foreground messages
-export const onMessageListener = () =>
-  new Promise((resolve) => {
-    if (!messaging) {
-      console.log("Messaging not available");
-      return;
-    }
-    
-    onMessage(messaging, (payload) => {
-      console.log("Message received in foreground:", payload);
-      resolve(payload);
-    });
+export const onMessageListener = (callback: (payload: MessagePayload) => void) => {
+  if (!messaging) {
+    console.log("Messaging not available");
+    return () => {}; // Return empty cleanup function
+  }
+  
+  console.log("Setting up message listener");
+  const unsubscribe = onMessage(messaging, (payload) => {
+    console.log("Message received in foreground:", payload);
+    callback(payload);
   });
+  
+  return unsubscribe; // Return the unsubscribe function
+};
 
 export default app;
