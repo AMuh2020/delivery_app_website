@@ -25,6 +25,7 @@ interface UseFirebaseNotificationsReturn {
   clearNotification: () => void;
   removeToken: () => Promise<void>;
   isSupported: boolean;
+  shouldShowPermissionPrompt: boolean;
 }
 
 export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
@@ -32,7 +33,7 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
   const [notification, setNotification] = useState<NotificationPayload | null>(null);
   const [isSupported, setIsSupported] = useState(false);
 
-  // Check if FCM is supported
+  // Check if FCM is supported and load existing token
   useEffect(() => {
     if (typeof window !== "undefined") {
       setIsSupported(
@@ -40,6 +41,13 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
         "PushManager" in window &&
         "Notification" in window
       );
+
+      // Load existing FCM token from localStorage
+      const storedToken = localStorage.getItem('fcm_token');
+      if (storedToken) {
+        setToken(storedToken);
+        console.log("Loaded existing FCM token from localStorage:", storedToken);
+      }
     }
   }, []);
 
@@ -50,11 +58,19 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
       return;
     }
 
+    // Check if we already have permission and a stored token
+    if (Notification.permission === "granted" && token) {
+      console.log("Already have permission and token:", token);
+      return;
+    }
+
     try {
       const fcmToken = await requestPermissionAndGetToken();
       if (fcmToken) {
         setToken(fcmToken);
-        console.log("FCM Token:", fcmToken);
+        // Store token in localStorage
+        localStorage.setItem('fcm_token', fcmToken);
+        console.log("FCM Token obtained and stored:", fcmToken);
         
         // Detect device type
         const getDeviceType = (): 'mobile' | 'desktop' | 'tablet' => {
@@ -82,14 +98,16 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     } catch (error) {
       console.error("Error getting FCM token:", error);
     }
-  }, [isSupported]);
+  }, [isSupported, token]);
 
   // Listen for foreground messages
   useEffect(() => {
     if (!isSupported) return;
 
-    const unsubscribe = onMessageListener()
-      .then((payload: any) => {
+    // Set up the message listener
+    const setupMessageListener = async () => {
+      try {
+        const payload = await onMessageListener() as NotificationPayload;
         console.log("Received foreground message:", payload);
         setNotification(payload);
         
@@ -105,12 +123,12 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
             }
           );
         }
-      })
-      .catch((err) => console.log("Failed to receive foreground message:", err));
-
-    return () => {
-      // Cleanup if needed
+      } catch (err) {
+        console.log("Failed to receive foreground message:", err);
+      }
     };
+
+    setupMessageListener();
   }, [isSupported]);
 
   // Register service worker
@@ -133,6 +151,13 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     setNotification(null);
   }, []);
 
+  // Check if we should show the permission prompt
+  const shouldShowPermissionPrompt = 
+    isSupported && 
+    !token && 
+    Notification.permission !== "granted" && 
+    Notification.permission !== "denied";
+
   // Remove FCM token from backend (useful for logout)
   const removeToken = useCallback(async () => {
     if (!token) {
@@ -144,6 +169,8 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
       await notificationsAPI.removeFCMToken(token);
       console.log("FCM token successfully removed from backend");
       setToken(null);
+      // Remove token from localStorage
+      localStorage.removeItem('fcm_token');
     } catch (error) {
       console.error("Error removing FCM token from backend:", error);
     }
@@ -156,5 +183,6 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     clearNotification,
     removeToken,
     isSupported,
+    shouldShowPermissionPrompt,
   };
 };

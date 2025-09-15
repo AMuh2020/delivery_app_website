@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import Image from 'next/image';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { authAPI } from '@/lib/api';
 import { LoginCredentials } from '@/types/restaurant';
-import { requestPermissionAndGetToken } from '@/lib/firebase';
+import { useFirebaseNotifications } from '@/hooks/useFirebaseNotifications';
 
 /**
  * Restaurant Login Component
@@ -24,43 +24,18 @@ export default function RestaurantLogin() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [fcmToken, setFcmToken] = useState<string | null>(null);
-  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
   
   const router = useRouter();
+  
+  // Use the persistent FCM notifications hook
+  const { 
+    token: fcmToken, 
+    requestPermission, 
+    shouldShowPermissionPrompt 
+  } = useFirebaseNotifications();
 
-  // Initialize FCM token on component mount
-  useEffect(() => {
-    const initializeFCM = async () => {
-      try {
-        // Check current permission state
-        setNotificationPermission(Notification.permission);
-        
-        // Only try to get token if permission is already granted
-        if (Notification.permission === 'granted') {
-          const token = await requestPermissionAndGetToken();
-          setFcmToken(token);
-        }
-      } catch (error) {
-        console.error('Error initializing FCM:', error);
-      }
-    };
-
-    initializeFCM();
-  }, []);
-
-  // Monitor permission changes
-  useEffect(() => {
-    const checkPermissionStatus = () => {
-      setNotificationPermission(Notification.permission);
-    };
-
-    // Check permission status periodically
-    const interval = setInterval(checkPermissionStatus, 1000);
-
-    // Clean up interval on unmount
-    return () => clearInterval(interval);
-  }, []);
+  // Get current notification permission status
+  const notificationPermission = typeof window !== 'undefined' ? Notification.permission : 'default';
 
   // Detect device type
   const getDeviceType = (): 'mobile' | 'desktop' | 'tablet' => {
@@ -70,20 +45,6 @@ export default function RestaurantLogin() {
     if (width <= 768) return 'mobile';
     if (width <= 1024) return 'tablet';
     return 'desktop';
-  };
-
-  // Request notification permission
-  const requestNotificationPermission = async () => {
-    try {
-      const token = await requestPermissionAndGetToken();
-      setFcmToken(token);
-      // Update permission state after requesting
-      setNotificationPermission(Notification.permission);
-    } catch (error) {
-      console.error('Error requesting notification permission:', error);
-      // Still update permission state even if token generation fails
-      setNotificationPermission(Notification.permission);
-    }
   };
 
   // Login mutation
@@ -280,7 +241,7 @@ export default function RestaurantLogin() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={requestNotificationPermission}
+                    onClick={requestPermission}
                     disabled={loginMutation.isPending}
                   >
                     Enable

@@ -16,7 +16,7 @@ interface UseAutoReloadOptions {
  * Useful as a fallback when real-time notifications aren't working
  */
 export function useAutoReload({
-  timeout = 10000, // 10 seconds default
+  timeout = 20000, // 20 seconds default
   enabled = true,
   onBeforeReload,
 }: UseAutoReloadOptions = {}) {
