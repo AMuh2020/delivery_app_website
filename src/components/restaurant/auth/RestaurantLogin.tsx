@@ -128,7 +128,21 @@ export default function RestaurantLogin() {
       console.error('Login error:', error);
       
       // Handle different types of errors
-      const err = error as { response?: { data?: { errors?: Record<string, string>; message?: string } }; message?: string };
+      const err = error as { 
+        response?: { 
+          status?: number;
+          data?: { errors?: Record<string, string>; message?: string } 
+        }; 
+        message?: string 
+      };
+      
+      // Check for 401 status code (incorrect password/unauthorized)
+      if (err?.response?.status === 401) {
+        setErrors({
+          password: 'Incorrect password. Please check your password and try again.',
+        });
+        return;
+      }
       
       if (err?.response?.data?.errors) {
         setErrors(err.response.data.errors);
