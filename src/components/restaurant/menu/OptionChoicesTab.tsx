@@ -32,6 +32,7 @@ export default function OptionChoicesTab({ menuItems, isLoading, error }: Option
     description: "",
     price_modifier: "0.00",
     is_available: true,
+    is_default: false,
     display_order: 0,
   });
   const [expandedOptions, setExpandedOptions] = useState<Set<number>>(new Set());
@@ -86,6 +87,7 @@ export default function OptionChoicesTab({ menuItems, isLoading, error }: Option
       description: "",
       price_modifier: "0.00",
       is_available: true,
+      is_default: false,
       display_order: 0,
     });
     setSelectedChoice(null);
@@ -100,6 +102,7 @@ export default function OptionChoicesTab({ menuItems, isLoading, error }: Option
       description: choice.description || "",
       price_modifier: choice.price_modifier,
       is_available: choice.is_available,
+      is_default: choice.is_default || false,
       display_order: choice.display_order || 0,
     });
     setIsEditDialogOpen(true);
@@ -216,7 +219,14 @@ export default function OptionChoicesTab({ menuItems, isLoading, error }: Option
                           {option.choices?.map((choice: MenuItemOptionChoice) => (
                             <div key={choice.id} className="flex items-center justify-between p-3 border rounded-lg bg-white">
                               <div>
-                                <div className="font-medium">{choice.name}</div>
+                                <div className="flex items-center space-x-2">
+                                  <span className="font-medium">{choice.name}</span>
+                                  {choice.is_default && (
+                                    <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                                      Default
+                                    </span>
+                                  )}
+                                </div>
                                 <div className="text-sm text-gray-500">
                                   {choice.description && <span>{choice.description} • </span>}
                                   {/* {choice.price_modifier !== "0.00" && ( */}
@@ -315,6 +325,15 @@ export default function OptionChoicesTab({ menuItems, isLoading, error }: Option
               />
               <Label htmlFor="choice-available">Available</Label>
             </div>
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="choice-default"
+                checked={formData.is_default}
+                onChange={(e) => setFormData({ ...formData, is_default: e.target.checked })}
+              />
+              <Label htmlFor="choice-default">Default Choice</Label>
+            </div>
             <div className="flex justify-end space-x-2">
               <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                 Cancel
@@ -371,6 +390,15 @@ export default function OptionChoicesTab({ menuItems, isLoading, error }: Option
                 onChange={(e) => setFormData({ ...formData, is_available: e.target.checked })}
               />
               <Label htmlFor="edit-choice-available">Available</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="edit-choice-default"
+                checked={formData.is_default}
+                onChange={(e) => setFormData({ ...formData, is_default: e.target.checked })}
+              />
+              <Label htmlFor="edit-choice-default">Default Choice</Label>
             </div>
             <div className="flex justify-end space-x-2">
               <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>

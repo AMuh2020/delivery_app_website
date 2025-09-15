@@ -47,7 +47,10 @@ export default function MenuItemsTab({ menuItems, categories, isLoading, error }
   const getImageUrl = (imagePath: string | undefined) => {
     if (!imagePath) return null;
     if (imagePath.startsWith('http')) return imagePath;
-    const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:8000';
+    // console.log('Image path:', imagePath);
+    // console.log('process.env.NEXT_PUBLIC_API_URL:', process.env.NEXT_PUBLIC_API_URL);
+    const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/api$/, '') || 'http://localhost:8000';
+    // console.log('Image URL:', `${BASE_URL}${imagePath}`);
     return `${BASE_URL}${imagePath}`;
   };
 

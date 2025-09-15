@@ -141,6 +141,7 @@ export interface MenuItemOptionChoice {
   description?: string;
   price_modifier: string; // Additional cost/discount
   is_available: boolean;
+  is_default: boolean; // Whether this choice is selected by default
   display_order?: number;
   option: number;
   created_at?: string;
