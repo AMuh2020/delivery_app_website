@@ -88,7 +88,7 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
       name: 'Orders',
       href: '/restaurant/orders',
       icon: ShoppingBag,
-      badge: 3, // Example: number of pending orders
+      // badge: 3, // Example: number of pending orders
     },
     {
       name: 'Menu',
@@ -226,11 +226,11 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
                       <item.icon className="h-5 w-5" />
                       <span className="font-medium">{item.name}</span>
                     </div>
-                    {item.badge && (
+                    {/* {item.badge && (
                       <Badge variant="secondary" className="text-xs">
                         {item.badge}
                       </Badge>
-                    )}
+                    )} */}
                   </Link>
                 </li>
               ))}
