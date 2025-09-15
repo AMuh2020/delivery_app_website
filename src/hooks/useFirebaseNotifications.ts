@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { usePathname } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { requestPermissionAndGetToken, onMessageListener } from "@/lib/firebase";
 import { notificationsAPI } from "@/lib/api";
 
@@ -34,6 +36,9 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
   const [notification, setNotification] = useState<NotificationPayload | null>(null);
   const [isSupported, setIsSupported] = useState(false);
   const [serviceWorkerReady, setServiceWorkerReady] = useState(false);
+  
+  const pathname = usePathname();
+  const queryClient = useQueryClient();
 
   // Check if FCM is supported and load existing token
   useEffect(() => {
@@ -113,17 +118,27 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
         console.log("Received foreground message:", payload);
         setNotification(payload);
         
-        // Show browser notification if permission is granted
-        if (Notification.permission === "granted") {
-          new Notification(
-            payload.notification?.title || "New Order Update",
-            {
-              body: payload.notification?.body || "You have a new order update",
-              icon: payload.notification?.icon || "/icon-192x192.png",
-              tag: "order-notification",
-              data: payload.data
-            }
-          );
+        // Check if we're on the orders page
+        const isOnOrdersPage = pathname === '/restaurant/orders';
+        
+        if (isOnOrdersPage) {
+          // If on orders page, refresh orders data instead of showing notification
+          console.log("On orders page - refreshing orders data");
+          queryClient.invalidateQueries({ queryKey: ["orders"] });
+          queryClient.invalidateQueries({ queryKey: ["restaurant-orders"] });
+        } else {
+          // Show browser notification if permission is granted and not on orders page
+          if (Notification.permission === "granted") {
+            new Notification(
+              payload.notification?.title || "New Order Update",
+              {
+                body: payload.notification?.body || "You have a new order update",
+                icon: payload.notification?.icon || "/icon-192x192.png",
+                tag: "order-notification",
+                data: payload.data
+              }
+            );
+          }
         }
       } catch (err) {
         console.log("Failed to receive foreground message:", err);
@@ -131,7 +146,7 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     };
 
     setupMessageListener();
-  }, [isSupported]);
+  }, [isSupported, pathname, queryClient]);
 
   // Register service worker and track readiness
   useEffect(() => {
