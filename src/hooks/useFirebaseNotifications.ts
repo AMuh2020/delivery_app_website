@@ -26,12 +26,14 @@ interface UseFirebaseNotificationsReturn {
   removeToken: () => Promise<void>;
   isSupported: boolean;
   shouldShowPermissionPrompt: boolean;
+  serviceWorkerReady: boolean;
 }
 
 export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
   const [token, setToken] = useState<string | null>(null);
   const [notification, setNotification] = useState<NotificationPayload | null>(null);
   const [isSupported, setIsSupported] = useState(false);
+  const [serviceWorkerReady, setServiceWorkerReady] = useState(false);
 
   // Check if FCM is supported and load existing token
   useEffect(() => {
@@ -131,7 +133,7 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     setupMessageListener();
   }, [isSupported]);
 
-  // Register service worker
+  // Register service worker and track readiness
   useEffect(() => {
     if (!isSupported) return;
 
@@ -140,9 +142,11 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
         .register("/firebase-messaging-sw.js")
         .then((registration) => {
           console.log("Service Worker registration successful:", registration);
+          setServiceWorkerReady(true);
         })
         .catch((err) => {
           console.log("Service Worker registration failed:", err);
+          setServiceWorkerReady(false);
         });
     }
   }, [isSupported]);
@@ -184,5 +188,6 @@ export const useFirebaseNotifications = (): UseFirebaseNotificationsReturn => {
     removeToken,
     isSupported,
     shouldShowPermissionPrompt,
+    serviceWorkerReady,
   };
 };

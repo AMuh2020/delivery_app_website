@@ -9,22 +9,37 @@ interface UseAutoReloadOptions {
   enabled?: boolean;
   /** Callback before reload (optional) */
   onBeforeReload?: () => void;
+  /** FCM token - if present, indicates FCM is working */
+  fcmToken?: string | null;
+  /** Whether FCM is supported in this browser */
+  fcmSupported?: boolean;
+  /** Whether service worker is registered and ready */
+  serviceWorkerReady?: boolean;
 }
 
 /**
  * Auto-reload hook that reloads the page after a period of inactivity
- * Useful as a fallback when real-time notifications aren't working
+ * Only reloads when FCM notifications aren't working as a fallback
  */
 export function useAutoReload({
   timeout = 20000, // 20 seconds default
   enabled = true,
   onBeforeReload,
+  fcmToken,
+  fcmSupported = true,
+  serviceWorkerReady = true,
 }: UseAutoReloadOptions = {}) {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
 
+  // Determine if FCM is working properly
+  const isFCMWorking = fcmSupported && fcmToken && serviceWorkerReady;
+  
+  // Only enable auto-reload if FCM is not working
+  const shouldAutoReload = enabled && !isFCMWorking;
+
   const resetTimer = useCallback(() => {
-    if (!enabled) return;
+    if (!shouldAutoReload) return;
 
     // Clear existing timeout
     if (timeoutRef.current) {
@@ -36,14 +51,21 @@ export function useAutoReload({
 
     // Set new timeout
     timeoutRef.current = setTimeout(() => {
-      console.log('Auto-reloading page due to inactivity...');
+      console.log('Auto-reloading page due to inactivity (FCM fallback)...');
       onBeforeReload?.();
       window.location.reload();
     }, timeout);
-  }, [enabled, timeout, onBeforeReload]);
+  }, [shouldAutoReload, timeout, onBeforeReload]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!shouldAutoReload) {
+      // Clear any existing timer when FCM is working
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      return;
+    }
 
     // Events that indicate user activity
     const activityEvents = [
@@ -73,12 +95,14 @@ export function useAutoReload({
         document.removeEventListener(event, resetTimer, true);
       });
     };
-  }, [enabled, resetTimer]);
+  }, [shouldAutoReload, resetTimer]);
 
   // Return current status and manual controls
   return {
     lastActivity: lastActivityRef.current,
     resetTimer,
-    isEnabled: enabled,
+    isEnabled: shouldAutoReload,
+    isFCMWorking,
+    shouldAutoReload,
   };
 }

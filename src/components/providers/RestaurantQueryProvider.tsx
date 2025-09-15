@@ -2,8 +2,9 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAutoReload } from '@/hooks/useAutoReload';
+import { useFirebaseNotifications } from '@/hooks/useFirebaseNotifications';
 
 // Create a client with default options
 const createQueryClient = () => {
@@ -47,16 +48,33 @@ export default function RestaurantQueryProvider({
   // Create query client instance - ensures client is created only once
   const [queryClient] = useState(() => createQueryClient());
 
-  // Auto-reload page after 10 seconds of inactivity (fallback for FCM)
-  useAutoReload({
+  // Get FCM status for smart auto-reload
+  const { token: fcmToken, isSupported, serviceWorkerReady } = useFirebaseNotifications();
+
+  // Auto-reload page after 10 seconds of inactivity (only when FCM isn't working)
+  const { shouldAutoReload, isFCMWorking } = useAutoReload({
     timeout: 10000, // 10 seconds
     enabled: true,
+    fcmToken,
+    fcmSupported: isSupported,
+    serviceWorkerReady,
     onBeforeReload: () => {
-      console.log('Auto-reloading restaurant dashboard...');
+      console.log('Auto-reloading restaurant dashboard (FCM fallback)...');
       // Optional: Clear query cache before reload
       queryClient.clear();
     }
   });
+
+  // Log FCM status for debugging
+  useEffect(() => {
+    console.log('FCM Status:', {
+      token: fcmToken ? 'Present' : 'None',
+      supported: isSupported,
+      serviceWorkerReady,
+      fcmWorking: isFCMWorking,
+      autoReloadActive: shouldAutoReload
+    });
+  }, [fcmToken, isSupported, serviceWorkerReady, isFCMWorking, shouldAutoReload]);
 
   return (
     <QueryClientProvider client={queryClient}>
