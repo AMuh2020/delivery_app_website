@@ -5,12 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eye, EyeOff, Store, Mail, Lock, AlertCircle, Bell, BellOff } from 'lucide-react';
+import { Eye, EyeOff, Store, Mail, Lock, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { authAPI } from '@/lib/api';
 import { LoginCredentials } from '@/types/restaurant';
-import { useFirebaseNotifications } from '@/hooks/useFirebaseNotifications';
 
 /**
  * Restaurant Login Component
@@ -26,26 +25,6 @@ export default function RestaurantLogin() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   
   const router = useRouter();
-  
-  // Use the persistent FCM notifications hook
-  const { 
-    token: fcmToken, 
-    requestPermission, 
-    shouldShowPermissionPrompt 
-  } = useFirebaseNotifications();
-
-  // Get current notification permission status
-  const notificationPermission = typeof window !== 'undefined' ? Notification.permission : 'default';
-
-  // Detect device type
-  const getDeviceType = (): 'mobile' | 'desktop' | 'tablet' => {
-    if (typeof window === 'undefined') return 'desktop';
-    
-    const width = window.innerWidth;
-    if (width <= 768) return 'mobile';
-    if (width <= 1024) return 'tablet';
-    return 'desktop';
-  };
 
   // Login mutation
   const loginMutation = useMutation({
@@ -67,11 +46,6 @@ export default function RestaurantLogin() {
           staff_details: data.staff_details,
         }));
         console.log('Login successful, credentials stored in localStorage');
-        
-        // Log FCM token association
-        if (fcmToken) {
-          console.log('FCM token associated with user:', fcmToken);
-        }
         
         // Clear any errors
         setErrors({});
@@ -164,15 +138,9 @@ export default function RestaurantLogin() {
       return;
     }
     
-    // Prepare login data with FCM token
+    // Prepare login data
     const loginData = {
       ...formData,
-      fcm_token: fcmToken || undefined,
-      device_info: fcmToken ? {
-        userAgent: typeof window !== 'undefined' ? window.navigator.userAgent : '',
-        platform: typeof window !== 'undefined' ? window.navigator.platform : '',
-        deviceType: getDeviceType(),
-      } : undefined,
     };
     
     // Submit login
@@ -223,43 +191,6 @@ export default function RestaurantLogin() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {/* Notification Permission Status */}
-            <div className="mb-6 p-3 bg-gray-50 rounded-lg border">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  {notificationPermission === 'granted' ? (
-                    <Bell className="h-4 w-4 text-green-600" />
-                  ) : (
-                    <BellOff className="h-4 w-4 text-gray-400" />
-                  )}
-                  <span className="text-sm font-medium">
-                    {notificationPermission === 'granted' ? 'Notifications enabled' : 'Notifications disabled'}
-                  </span>
-                </div>
-                {notificationPermission !== 'granted' && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={requestPermission}
-                    disabled={loginMutation.isPending}
-                  >
-                    Enable
-                  </Button>
-                )}
-              </div>
-              {notificationPermission === 'granted' && fcmToken && (
-                <p className="text-xs text-gray-600 mt-1">
-                  You&pos;ll receive real-time notifications for new orders and updates
-                </p>
-              )}
-              {notificationPermission === 'denied' && (
-                <p className="text-xs text-orange-600 mt-1">
-                  Notifications are blocked. Enable them in your browser settings to receive order alerts.
-                </p>
-              )}
-            </div>
-
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* General Error */}
               {errors.general && (
