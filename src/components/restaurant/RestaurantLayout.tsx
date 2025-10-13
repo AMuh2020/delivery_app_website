@@ -20,6 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import RestaurantQueryProvider from '@/components/providers/RestaurantQueryProvider';
+import { isManager } from '@/lib/utils';
 
 interface RestaurantLayoutProps {
   children: React.ReactNode;
@@ -77,6 +78,9 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
     setLoading(false);
   }, [router]);
 
+  // Import isManager for authorization
+  const isManagerRole = isManager();
+
   // Navigation items for sidebar
   const navigationItems = [
     // {
@@ -100,11 +104,14 @@ export default function RestaurantLayout({ children }: RestaurantLayoutProps) {
     //   href: '/restaurant/analytics',
     //   icon: BarChart3,
     // },
-    // {
-    //   name: 'Settings',
-    //   href: '/restaurant/settings',
-    //   icon: Settings,
-    // },
+    // Only show Settings for managers
+    // ...(isManagerRole ? [
+    //   {
+    //     name: 'Settings',
+    //     href: '/restaurant/settings',
+    //     icon: Settings,
+    //   }
+    // ] : []),
   ];
 
   // Function to check if navigation item is active

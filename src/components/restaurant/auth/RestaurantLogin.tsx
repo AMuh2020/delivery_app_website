@@ -49,9 +49,9 @@ export default function RestaurantLogin() {
         
         // Clear any errors
         setErrors({});
-        
-        // Redirect to dashboard
-        router.push('/restaurant');
+        // router.push('/restaurant');
+        // Redirect to orders page (dashboard disabled)
+        router.push('/restaurant/orders');
       } catch (error) {
         console.error('Error storing token:', error);
         setErrors({
