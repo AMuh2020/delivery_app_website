@@ -2,7 +2,9 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Smartphone, Star, Clock, MapPin } from "lucide-react";
+import App from "next/app";
 import Image from "next/image";
+import AppleDownload from "../ui/apple-download";
 
 export default function HeroSection() {
   return (
@@ -49,7 +51,7 @@ export default function HeroSection() {
               
               {/* Subheading text - you can modify this description */}
               <p className="text-xl text-muted-foreground max-w-lg">
-                Experience the fastest food delivery in your city. Fresh meals from your favorite restaurants delivered to your doorstep in minutes.
+                Experience the fastest (and best) food delivery in Ilorin. Fresh meals from your favorite restaurants delivered to your doorstep in minutes.
               </p>
             </div>
 
@@ -60,14 +62,7 @@ export default function HeroSection() {
                 Download from: https://developer.apple.com/app-store/marketing/guidelines/
                 Use the "Download on the App Store" badge
               */}
-              <Image
-                src="/images/badges/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg" // Replace with your badge image
-                alt="Download on the App Store"
-                width={160}
-                height={56}
-                className=" h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => window.open('/coming-soon', '_blank')}
-              />
+              <AppleDownload />
               
               {/* 
                 Replace this div with official Google Play badge

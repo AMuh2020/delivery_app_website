@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import Image from "next/image"
+import AppleDownload from "../ui/apple-download";
 
 export default function AboutSection() {
   return (
@@ -35,7 +36,7 @@ export default function AboutSection() {
               {/* Brand story - first paragraph explaining the name */}
               <p className="text-lg text-muted-foreground leading-relaxed">
                 <strong className="text-primary">Gbewa</strong> means &quot;bring it here&quot; in Yoruba, 
-                perfectly capturing our mission to bring delicious food from your favorite restaurants 
+                perfectly capturing our mission to bring delicious food from your favorite restaurants in Ilorin 
                 directly to your doorstep. We believe that great food should be accessible to everyone, 
                 anytime, anywhere.
               </p>
@@ -43,8 +44,8 @@ export default function AboutSection() {
               {/* Brand story - second paragraph about the company */}
               <p className="text-lg text-muted-foreground leading-relaxed">
                 Founded with the vision to revolutionize food delivery, we&apos;ve built a platform 
-                that connects food lovers with the best restaurants in their city. Our commitment to 
-                speed, quality, and customer satisfaction has made us the preferred choice for 
+                that connects food lovers with the best restaurants. Our commitment to 
+                speed, quality, and customer satisfaction will make us the preferred choice for 
                 thousands of satisfied customers.
               </p>
             </div>
@@ -78,9 +79,9 @@ export default function AboutSection() {
               <Card className="border-accent/20">
                 <CardContent className="p-6 text-center">
                   <Globe className="w-8 h-8 text-primary mx-auto mb-4" />
-                  <h3 className="font-semibold text-foreground mb-2">Global Reach</h3>
+                  <h3 className="font-semibold text-foreground mb-2">Local Focus</h3>
                   <p className="text-sm text-muted-foreground">
-                    Expanding to serve food lovers in cities worldwide
+                    Committed to serving food lovers in their local communities
                   </p>
                 </CardContent>
               </Card>
@@ -89,9 +90,9 @@ export default function AboutSection() {
               <Card className="border-primary/20">
                 <CardContent className="p-6 text-center">
                   <Award className="w-8 h-8 text-accent mx-auto mb-4" />
-                  <h3 className="font-semibold text-foreground mb-2">Award Winning</h3>
+                  <h3 className="font-semibold text-foreground mb-2">Customer First</h3>
                   <p className="text-sm text-muted-foreground">
-                    Recognized for excellence in food delivery service
+                    Built with a focus on customer satisfaction and excellence
                   </p>
                 </CardContent>
               </Card>
@@ -118,14 +119,7 @@ export default function AboutSection() {
                   */}
                   
                   {/* iOS App Store Badge Placeholder */}
-                  <Image
-                    src="/images/badges/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg" // Replace with your badge image
-                    alt="Download on the App Store"
-                    width={160}
-                    height={56}
-                    className=" h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                    onClick={() => window.open('/coming-soon', '_blank')}
-                  />
+                  <AppleDownload />
                   
                   {/* Google Play Badge Placeholder */}
                   <Image
@@ -141,7 +135,7 @@ export default function AboutSection() {
                 {/* Special offer banner */}
                 <div className="mt-6 pt-6 border-t border-white/20">
                   <p className="text-sm text-white/80 text-center">
-                    🎉 <strong>Special Offer:</strong> Get 50% off your first order with code WELCOME50
+                    🎉 <strong>Special Offer:</strong> Get 300 off your first order with code WELCOME300
                   </p>
                 </div>
               </CardContent>

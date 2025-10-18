@@ -15,7 +15,7 @@ const features = [
   {
     icon: Clock,
     title: "Lightning Fast Delivery",
-    description: "Get your food delivered in 30 minutes or less, guaranteed.",
+    description: "Get your food delivered in within an hour, hot and fresh.",
     color: "text-primary"
   },
   {
@@ -27,7 +27,7 @@ const features = [
   {
     icon: CreditCard,
     title: "Secure Payments",
-    description: "Multiple payment options with bank-level security for your peace of mind.",
+    description: "Multiple payment options with bank-level security via Paystack.",
     color: "text-primary"
   },
   {
@@ -57,7 +57,7 @@ const features = [
   {
     icon: Truck,
     title: "Free Delivery",
-    description: "Enjoy free delivery on orders above $20. No hidden fees, ever.",
+    description: "Coming Soon: Enjoy free delivery on all orders above a certain amount.",
     color: "text-accent"
   }
 ];
@@ -95,10 +95,10 @@ export default function FeaturesSection() {
           ))}
         </div>
 
-        <div className="mt-16 text-center">
+        {/* <div className="mt-16 text-center">
           <div className="grid md:grid-cols-3 gap-8">
             <div className="space-y-2">
-              <div className="text-4xl font-bold text-primary">50K+</div>
+              <div className="text-4xl font-bold text-primary">10+</div>
               <p className="text-muted-foreground">Happy Customers</p>
             </div>
             <div className="space-y-2">
@@ -110,7 +110,7 @@ export default function FeaturesSection() {
               <p className="text-muted-foreground">Orders Delivered</p>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </section>
   );

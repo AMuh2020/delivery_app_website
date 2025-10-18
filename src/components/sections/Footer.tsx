@@ -13,6 +13,7 @@ import {
   Instagram, 
   Heart
 } from "lucide-react";
+import AppleDownload from "../ui/apple-download";
 
 export default function Footer() {
   return (
@@ -145,14 +146,7 @@ export default function Footer() {
               */}
               
               {/* iOS App Store Badge Placeholder */}
-              <Image
-                src="/images/badges/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg" // Replace with your badge image
-                alt="Download on the App Store"
-                width={160}
-                height={56}
-                className=" h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => window.open('https://apps.apple.com/app/id1234567890', '_blank')}
-              />
+              <AppleDownload />
               
               {/* Google Play Badge Placeholder */}
               <Image
@@ -161,20 +155,20 @@ export default function Footer() {
                 width={173}
                 height={56}
                 className="h-auto object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                onClick={() => window.open('https://play.google.com/store/apps/details?id=com.example.gbewa', '_blank')}
+                onClick={() => window.open('/coming-soon', '_blank')}
               />
             </div>
 
             {/* App statistics badges */}
             <div className="flex justify-center gap-4 flex-wrap">
               <Badge variant="outline" className="border-gray-600 text-gray-300">
-                ⭐ 4.8 Rating
+                ⭐ 5 Rating
               </Badge>
               <Badge variant="outline" className="border-gray-600 text-gray-300">
-                📱 1M+ Downloads
+                📱 10+ Downloads
               </Badge>
               <Badge variant="outline" className="border-gray-600 text-gray-300">
-                🍕 500+ Restaurants
+                🍕 2+ Restaurants
               </Badge>
             </div>
           </div>
@@ -185,7 +179,7 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             {/* Copyright notice */}
             <p className="text-gray-300 text-sm">
-              © 2024 Gbewa. All rights reserved.
+              © 2025 Gbewa. All rights reserved.
             </p>
             
             {/* "Made with love" branding */}

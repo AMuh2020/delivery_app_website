@@ -5,18 +5,21 @@ import { Card } from "@/components/ui/card";
 import { Utensils, Star } from "lucide-react";
 
 const restaurants = [
-  { name: "Pizza Palace", cuisine: "Italian", rating: 4.8 },
-  { name: "Burger House", cuisine: "American", rating: 4.7 },
-  { name: "Sushi Master", cuisine: "Japanese", rating: 4.9 },
-  { name: "Taco Bell", cuisine: "Mexican", rating: 4.6 },
-  { name: "Curry Corner", cuisine: "Indian", rating: 4.8 },
-  { name: "Pasta Villa", cuisine: "Italian", rating: 4.7 },
-  { name: "BBQ King", cuisine: "American", rating: 4.9 },
-  { name: "Noodle House", cuisine: "Asian", rating: 4.6 },
-  { name: "Sandwich Co", cuisine: "Deli", rating: 4.8 },
-  { name: "Chicken Spot", cuisine: "Fast Food", rating: 4.7 },
-  { name: "Salad Bar", cuisine: "Healthy", rating: 4.9 },
-  { name: "Donut Shop", cuisine: "Dessert", rating: 4.6 }
+  // { name: "Pizza Palace", cuisine: "Italian", rating: 4.8 },
+  // { name: "Burger House", cuisine: "American", rating: 4.7 },
+  // { name: "Sushi Master", cuisine: "Japanese", rating: 4.9 },
+  // { name: "Taco Bell", cuisine: "Mexican", rating: 4.6 },
+  // { name: "Curry Corner", cuisine: "Indian", rating: 4.8 },
+  // { name: "Pasta Villa", cuisine: "Italian", rating: 4.7 },
+  // { name: "BBQ King", cuisine: "American", rating: 4.9 },
+  // { name: "Noodle House", cuisine: "Asian", rating: 4.6 },
+  // { name: "Sandwich Co", cuisine: "Deli", rating: 4.8 },
+  // { name: "Chicken Spot", cuisine: "Fast Food", rating: 4.7 },
+  // { name: "Salad Bar", cuisine: "Healthy", rating: 4.9 },
+  // { name: "Donut Shop", cuisine: "Dessert", rating: 4.6 }
+  { name: "Kilimanjaro", cuisine: "African", rating: 4.8 },
+  { name: "The Chops Central", cuisine: "Small Chops", rating: 4.7 },
+  { name: "AMALWorks", cuisine: "Continental", rating: 4.9 },
 ];
 
 export default function RestaurantLogos() {
