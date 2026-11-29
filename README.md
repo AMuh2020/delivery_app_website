@@ -7,10 +7,10 @@
 ### The Gbewa Ecosystem
 | Component | Stack | Repository |
 | :--- | :--- | :--- |
-| **Website & Restaurant Dashboard** *(this repo)* | Next.js, React 19, TanStack React Query, Tailwind CSS v4, Radix UI, Firebase | `<!-- TODO: add GitHub link -->` |
-| **Customer App** | Flutter (`Provider`, `go_router`, Google Maps, WebSockets, Paystack WebView) | `<!-- TODO: add GitHub link -->` |
-| **Driver App** | Flutter (live GPS streaming, WebSocket dispatch, background service) | `<!-- TODO: add GitHub link -->` |
-| **Backend API & Realtime** | Django, DRF, Channels (Daphne), Redis, PostGIS (hosted on GCP `e2-micro`) | `<!-- TODO: add GitHub link -->` |
+| **Website & Restaurant Dashboard** *(this repo)* | Next.js, React 19, TanStack React Query, Tailwind CSS v4, Radix UI, Firebase | https://github.com/AMuh2020/delivery_app_website |
+| **Customer App** | Flutter (`Provider`, `go_router`, Google Maps, WebSockets, Paystack WebView) | https://github.com/AMuh2020/delivery_app |
+| **Driver App** | Flutter (live GPS streaming, WebSocket dispatch, background service) | https://github.com/AMuh2020/delivery_driver_app |
+| **Backend API & Realtime** | Django, DRF, Channels (Daphne), Redis, PostGIS (hosted on GCP `e2-micro) | https://github.com/AMuh2020/deliveryapp_backend |
 
 ---
 
