@@ -4,13 +4,13 @@ importScripts('https://www.gstatic.com/firebasejs/12.2.1/firebase-messaging-comp
 
 // Initialize the Firebase app in the service worker by passing the generated config
 const firebaseConfig = {
-  apiKey: "AIzaSyBQiEaiIYgwXBtM19P_IO4aiTdR_8ZEdlk",
-  authDomain: "amal-delivery.firebaseapp.com",
-  projectId: "amal-delivery",
-  storageBucket: "amal-delivery.firebasestorage.app",
-  messagingSenderId: "199143172529",
-  appId: "1:199143172529:web:52ab2f710deb66d39cb590",
-  measurementId: "G-2QVG1W49CZ",
+  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
+  authDomain: "your-firebase-project-id.firebaseapp.com",
+  projectId: "your-firebase-project-id",
+  storageBucket: "your-firebase-project-id.firebasestorage.app",
+  messagingSenderId: "000000000000",
+  appId: "1:000000000000:web:0000000000000000000000",
+  measurementId: "G-XXXXXXXXXX",
 };
 
 firebase.initializeApp(firebaseConfig);
