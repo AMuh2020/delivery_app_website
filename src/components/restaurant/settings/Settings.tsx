@@ -2,15 +2,17 @@
 
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Save, Upload, User, Clock, Phone, DollarSign, MapPin, Camera, Tag } from "lucide-react";
+import { Save, Upload, User, Clock, Phone, DollarSign, MapPin, Camera, Tag, Truck, Users, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { restaurantAPI, cuisinesAPI } from "@/lib/api";
 import { RestaurantProfileForm, Cuisine } from "@/types/restaurant";
+import StaffManagement from "./staff/StaffManagement";
 import Image from "next/image";
 
 export default function Settings() {
@@ -25,6 +27,9 @@ export default function Settings() {
     is_active: true,
     opening_time: "09:00:00",
     closing_time: "22:00:00",
+    own_riders: false,
+    own_riders_delivery_fee: "0.00",
+    rider_cash_on_delivery: false,
     cuisines: [],
   });
 
@@ -64,6 +69,9 @@ export default function Settings() {
         is_active: profile.is_active ?? true,
         opening_time: profile.opening_time || "09:00:00",
         closing_time: profile.closing_time || "22:00:00",
+        own_riders: profile.own_riders ?? false,
+        own_riders_delivery_fee: profile.own_riders_delivery_fee || "0.00",
+        rider_cash_on_delivery: profile.rider_cash_on_delivery ?? true,
         cuisines: profile.cuisines?.map((c: Cuisine) => c.id) || [], // Extract IDs from cuisine objects
       });
     }
@@ -152,8 +160,21 @@ export default function Settings() {
           <p className="text-gray-600">Manage your restaurant profile and preferences</p>
         </div>
       </div>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
+      
+      <Tabs defaultValue="restaurant-profile" className="w-full">
+        <TabsList className="mb-6">
+          <TabsTrigger value="restaurant-profile" className="flex items-center gap-2">
+            <Store className="h-4 w-4" />
+            Restaurant Profile
+          </TabsTrigger>
+          <TabsTrigger value="staff-accounts" className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            Staff Accounts
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="restaurant-profile" className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
         <Card>
           <CardHeader>
@@ -305,6 +326,69 @@ export default function Settings() {
           </CardContent>
         </Card>
 
+        {/* Delivery Options */}
+        {/* <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Truck className="h-5 w-5" />
+              <span>Delivery Options</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="own_riders"
+                checked={formData.own_riders}
+                onChange={(e) => handleInputChange("own_riders", e.target.checked)}
+                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              <Label htmlFor="own_riders" className="text-sm">
+                Restaurant has own delivery riders
+              </Label>
+            </div>
+            <p className="text-xs text-gray-500 mb-4">
+              Enable this if your restaurant provides its own delivery service instead of using our platform&apos;s riders.
+            </p>
+
+            {formData.own_riders && (
+              <div className="mb-4">
+                <Label htmlFor="own_riders_delivery_fee">Own Riders Delivery Fee ($)</Label>
+                <Input
+                  id="own_riders_delivery_fee"
+                  type="number"
+                  step="0.01"
+                  value={formData.own_riders_delivery_fee}
+                  onChange={(e) => handleInputChange("own_riders_delivery_fee", e.target.value)}
+                  placeholder="0.00"
+                  required
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Set the delivery fee charged when using your own delivery riders.
+                </p>
+              </div>
+            )}
+
+            <div className="border-t pt-4 mt-2">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="rider_cash_on_delivery"
+                  checked={formData.rider_cash_on_delivery}
+                  onChange={(e) => handleInputChange("rider_cash_on_delivery", e.target.checked)}
+                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <Label htmlFor="rider_cash_on_delivery" className="text-sm">
+                  Accept Cash Payment to Driver
+                </Label>
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Allow customers to pay the driver with cash at the time of delivery. If disabled, only online payment options will be available.
+              </p>
+            </div>
+          </CardContent>
+        </Card> */}
+
         {/* Cuisines */}
         <Card>
           <CardHeader>
@@ -359,7 +443,7 @@ export default function Settings() {
             
             {/* Contact note */}
             <p className="text-sm text-gray-500">
-              Contact amalworks2024@gmail.com to add more cuisines.
+              Contact support@amalgbewa.com to add more cuisines.
             </p>
           </CardContent>
         </Card>
@@ -379,7 +463,7 @@ export default function Settings() {
                   <div>
                     <Label>Street Address</Label>
                     <div className="p-2 bg-gray-50 rounded border text-gray-700">
-                      {profile.restaurant_address.street}
+                      {profile.restaurant_address.street_address}
                     </div>
                   </div>
                   <div>
@@ -397,9 +481,9 @@ export default function Settings() {
                     </div>
                   </div>
                   <div>
-                    <Label>ZIP Code</Label>
+                    <Label>Postal Code</Label>
                     <div className="p-2 bg-gray-50 rounded border text-gray-700">
-                      {profile.restaurant_address.zip_code}
+                      {profile.restaurant_address.postal_code}
                     </div>
                   </div>
                   <div>
@@ -435,12 +519,58 @@ export default function Settings() {
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-700">
                 <strong>Note:</strong> Address information can only be modified by administrators. 
-                Contact support at amalworks2024@gmail.com if you need to update your restaurant&apos;s address.
+                Contact support at support@amalgbewa.com if you need to update your restaurant&apos;s address.
               </p>
             </div>
           </CardContent>
         </Card>
 
+        {/* Account Details */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <DollarSign className="h-5 w-5" />
+              <span>Account Details</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Account Name</Label>
+                <div className="p-2 bg-gray-50 rounded border text-gray-700">
+                  {profile?.account_name || 'Not set'}
+                </div>
+              </div>
+              <div>
+                <Label>Account Number</Label>
+                <div className="p-2 bg-gray-50 rounded border text-gray-700">
+                  {profile?.account_number || 'Not set'}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Bank Name</Label>
+                <div className="p-2 bg-gray-50 rounded border text-gray-700">
+                  {profile?.bank_name || 'Not set'}
+                </div>
+              </div>
+              <div>
+                <Label>Other Details</Label>
+                <div className="p-2 bg-gray-50 rounded border text-gray-700">
+                  {profile?.account_details || 'No additional details'}
+                </div>
+              </div>
+            </div>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <p className="text-sm text-blue-700">
+                <strong>Note:</strong> Banking and account information can only be modified by administrators.
+                Contact support at support@amalgbewa.com if you need to update your payment details.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+        
         {/* Restaurant Status */}
         <Card>
           <CardHeader>
@@ -595,6 +725,12 @@ export default function Settings() {
           </CardContent>
         </Card>
       </div>
+        </TabsContent>
+        
+        <TabsContent value="staff-accounts" className="space-y-4">
+          <StaffManagement />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

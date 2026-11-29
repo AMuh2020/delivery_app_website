@@ -195,6 +195,68 @@ export const restaurantAPI = {
     console.log('Get Profile response:', response.data);
     return response.data;
   },
+  
+  // Staff management API calls
+  staff: {
+    // Get all staff members
+    getAll: async () => {
+      const restaurantId = getRestaurantId();
+      if (!restaurantId) throw new Error('Restaurant ID not found');
+      const response = await api.get(`/restaurants/${restaurantId}/staff/`);
+      return response.data;
+    },
+    
+    // Get a single staff member
+    getOne: async (staffId: string) => {
+      const restaurantId = getRestaurantId();
+      if (!restaurantId) throw new Error('Restaurant ID not found');
+      const response = await api.get(`/restaurants/${restaurantId}/staff/${staffId}/`);
+      return response.data;
+    },
+    
+    // Add a new staff member
+    add: async (data: {
+      email: string;
+      password: string;
+      first_name: string;
+      last_name: string;
+      role?: 'staff' | 'manager';
+    }) => {
+      const restaurantId = getRestaurantId();
+      if (!restaurantId) throw new Error('Restaurant ID not found');
+      const response = await api.post(`/restaurants/${restaurantId}/staff/`, data);
+      return response.data;
+    },
+    
+    // Update a staff member
+    update: async (staffId: string, data: {
+      first_name?: string;
+      last_name?: string;
+      email?: string;
+      role?: 'staff' | 'manager';
+    }) => {
+      const restaurantId = getRestaurantId();
+      if (!restaurantId) throw new Error('Restaurant ID not found');
+      const response = await api.put(`/restaurants/${restaurantId}/staff/${staffId}/`, data);
+      return response.data;
+    },
+    
+    // Delete a staff member
+    remove: async (staffId: string) => {
+      const restaurantId = getRestaurantId();
+      if (!restaurantId) throw new Error('Restaurant ID not found');
+      const response = await api.delete(`/restaurants/${restaurantId}/staff/${staffId}/`);
+      return response.data;
+    },
+    
+    // Change staff password
+    changePassword: async (staffId: string, data: { new_password: string }) => {
+      const restaurantId = getRestaurantId();
+      if (!restaurantId) throw new Error('Restaurant ID not found');
+      const response = await api.post(`/restaurants/${restaurantId}/staff/${staffId}/change-password/`, data);
+      return response.data;
+    },
+  },
 
   // Update restaurant profile
   updateProfile: async (data: {
@@ -208,6 +270,7 @@ export const restaurantAPI = {
     is_active?: boolean;
     opening_time?: string;
     closing_time?: string;
+    own_riders?: boolean;
     cuisines?: number[]; // This will be sent as cuisine_ids to the API
   }) => {
     const restaurantId = getRestaurantId();

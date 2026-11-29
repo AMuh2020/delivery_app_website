@@ -60,6 +60,36 @@ export enum StaffRole {
   MANAGER = 'manager',
 }
 
+// Staff types
+export interface StaffMember {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  restaurant_name: string;
+  staff_role: StaffRole;
+  created_at: string;
+}
+
+export interface NewStaffMemberData {
+  email: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+  role?: StaffRole;
+}
+
+export interface UpdateStaffMemberData {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  role?: StaffRole;
+}
+
+export interface ChangePasswordData {
+  new_password: string;
+}
+
 // Restaurant types
 export interface Restaurant {
   id: number;
@@ -354,6 +384,9 @@ export interface RestaurantProfileForm {
   is_active: boolean;
   opening_time: string;
   closing_time: string;
+  own_riders: boolean;
+  own_riders_delivery_fee: string; // Delivery fee when restaurant uses own riders
+  rider_cash_on_delivery: boolean; // Enable/disable cash payment to driver
   cuisines: number[]; // Array of cuisine IDs instead of names
 }
 
