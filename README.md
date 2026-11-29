@@ -16,7 +16,7 @@
 
 ## Story & Context
 
-This web app served two roles for Gbewa during the summer 2025 push (10 hours/day, 300+ hours total across the ecosystem, documented near-daily for ~100 days on Instagram):
+This web app served two roles for Gbewa during the summer 2025 push (10 hours/day, 300+ hours total across the ecosystem, documented near-daily for ~100 days on [Instagram @amalworks_24](https://www.instagram.com/amalworks_24/), plus a [near-complete walkthrough video](https://youtu.be/ncC6IVU64_w?si=Qakn-0Xl3Q_lhY2o) and a [market retrospective](https://www.youtube.com/watch?v=A7OFNgGTpsY)):
 1. **Public landing & beta sign-up site** (`amalgbewa.com`) with app screenshots, privacy policy, and terms of service.
 2. **Restaurant Management Dashboard** (`/restaurant/*`) where partner restaurants could accept/reject incoming orders, mark food as preparing/ready, manage menus and option choices (`is_default`, add-ons), and configure restaurant settings.
 
